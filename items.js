@@ -244,7 +244,7 @@ const items=[
     "sandbox": "allow-scripts",
     "badge": "模型体验",
     "intro": "点一张样图，或选一张食物照片，看看模型认出了什么。确认食物和分量后，热量与花费会一起记入当天的账本。",
-    "note": "展厅版采用 TensorFlow Hub 的 MobileNet v2 公开权重 · 照片在本机识别，结果仅供演示",
+    "note": "原作 MobileNet v2 模型 · 照片在本机识别，结果仅供演示",
     "clip": "nutri/preview.mp4",
     "previewLabel": "展厅版操作实录"
   },
