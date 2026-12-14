@@ -725,7 +725,7 @@
     .breakdown{grid-template-columns:1fr}
   }
 </style>
-</head>
+<script src="art.js"></script></head>
 <body>
 <div class="wrap">
   <header>
@@ -1604,7 +1604,7 @@
     face.innerHTML=
       '<div class="card-frame"><span class="corner tl"></span><span class="corner tr"></span>'+
       '<span class="corner bl"></span><span class="corner br"></span>'+
-      '<div style="display:grid;height:100%;place-items:center;font-size:clamp(32px,6vw,84px);background:radial-gradient(#704789,#130f30)">'+arcana.g+'</div>'+
+      (window.deckArt?.[arcana.img]?'<img class="card-art'+(reversed?' rev':'')+'" src="'+window.deckArt[arcana.img]+'" alt="'+esc(arcana.cn)+'">':'<div style="display:grid;height:100%;place-items:center;font-size:clamp(32px,6vw,84px);background:radial-gradient(#704789,#130f30)">'+arcana.g+'</div>')+
       '</div>'+
       '<div class="card-caption"><span class="numeral">'+numeral+'</span>'+
       '<span class="cn">'+esc(arcana.cn)+'</span>'+
