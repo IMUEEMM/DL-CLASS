@@ -50,9 +50,13 @@ const items=[
     "src": "depth/index.html?demo=heart",
     "sandbox": "allow-scripts allow-downloads",
     "badge": "模型体验",
-    "intro": "模型把照片的明暗和轮廓转成起伏的表面。旋转浮雕，看一颗平面的心怎样从底板上隆起。",
+    "intro": "选一枚图形，或放入自己的照片。神经网络将轮廓转成可旋转的浮雕，还能导出 STL 文件，用 3D 打印机把图像变成指尖能读到的起伏。",
     "clip": "depth/preview.mp4",
-    "previewLabel": "展厅版操作实录"
+    "previewLabel": "展厅版操作实录",
+    "photos": [
+      "depth/example.png"
+    ],
+    "note": "图片在本机处理 · 图集收录 8 组浮雕示例"
   },
   {
     "id": "roster",
@@ -458,9 +462,9 @@ const items=[
     "genre": "3D 软体互动玩具",
     "src": "soft/index.html",
     "cover": "soft/cover.svg",
-    "hint": "按住模型拖动，试试戳、捏、压三种手感。展览版精选六款模型，支持鼠标和触屏。",
-    "intro": "挑一颗糖果色的小星球，试着戳、捏、压。圆润的表面在指尖陷下去，连同五官一起变形。",
-    "note": "展览版 · 拖动模型，感受戳、捏和按压的变化",
+    "hint": "轻点顶部箭头或横滑选款，按住并拖动，试试戳、捏、压三种玩法。",
+    "intro": "一盒薯条被压扁，一片西瓜裂开脆壳，一袋汽水冒出气泡。用鼠标或手指揉捏 29 款立体玩具，感受不同的回弹。",
+    "note": "顶部左右箭头切换 29 款造型 · 支持触屏和鼠标",
     "photos": [
       "soft/cover.svg"
     ],

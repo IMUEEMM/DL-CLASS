@@ -4,15 +4,37 @@
 canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}button{font:inherit;cursor:pointer;color:inherit;background:#fffc;border:0;border-radius:30px;padding:.52em 1.02em;box-shadow:0 2px 12px #63351c12}
 button:hover,button.on,.selected{background:#50273d;color:white}nav,aside,#cleanExit{position:fixed;display:flex;flex-wrap:wrap;z-index:1;gap:6px;left:12px;right:12px;justify-content:center;align-items:center}nav{top:12px}aside,#cleanExit{bottom:14px}#tools,#feel{display:flex;gap:4px}#cleanExit{display:none}.clean :is(nav,aside){display:none}.clean #cleanExit{display:block}#toyTitle,#back{display:none}
 @media(max-width:650px){button{font-size:14px;padding:.45em .72em}nav,aside{left:4px;right:4px}#feel{order:4}}
+
+nav{max-width:960px;margin:auto;flex-wrap:nowrap;gap:8px;align-items:center}
+nav button{flex:none;white-space:nowrap;padding:.56em .92em}
+#rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:30px}
+#rail::-webkit-scrollbar{display:none}
+#rail button{scroll-snap-align:center;box-shadow:none}
+nav>button{display:grid;place-items:center;width:40px;height:40px;padding:0;font-size:23px;background:#53253b;color:white}
+#position{position:fixed;left:50%;top:62px;transform:translateX(-50%);padding:4px 12px;background:#fff9;border-radius:22px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+@media(max-width:650px){nav{gap:5px;top:7px}nav>button{width:33px;height:33px}#position{top:47px}aside{bottom:8px}}
+@media(max-height:370px){#position{display:none}nav{top:4px}aside{bottom:4px}aside button{font-size:12px;padding:.35em .65em}}
 </style><body><canvas id="stage" aria-label="捏住模型并拖动"></canvas><button id="back">返回</button><button id="toyTitle">沉浸</button><button id="cleanExit">显示控制栏</button>
-<nav id="choose"></nav>
+<nav aria-label="切换造型"><button id="prev" aria-label="上一款">‹</button><div id="rail"></div><button id="next" aria-label="下一款">›</button><output id="position"></output></nav>
 <aside><div id="tools"><button data-tool="poke" class="on">戳</button><button data-tool="pinch">捏</button><button data-tool="press">压</button></div>
 <div id="feel"><button data-feel="bouncy" class="on">Q 弹</button><button data-feel="slow">奶油</button><button data-feel="water">水感</button></div>
 <button id="reset">复原</button><button id="sound" aria-label="音效">🔊</button></aside>
 <script>
-const toys={cake:'草莓蛋糕',cat:'奶油小猫',donut:'甜甜圈',burger:'汉堡',mango:'芒果',slime:'史莱姆'};
+const toys={"cake": "草莓蛋糕", "cat": "奶油小猫", "donut": "甜甜圈", "burger": "汉堡", "mango": "芒果", "slime": "史莱姆", "crisp": "脆皮捏捏", "layer": "多层脆皮", "fries": "薯条", "carrot": "胡萝卜", "hotdog": "热狗", "bread": "面包", "ice": "脆皮冰激凌", "egg": "咸鸭蛋", "choco": "巧克力脆球", "melon": "西瓜", "berry": "草莓", "apple": "苹果片", "citrus": "橙子柠檬片", "malt": "麦芽糖", "bead": "粉珠", "pearl": "蓝珠", "brick": "积木", "butter": "凡士林黄油条", "fizz": "碳酸小袋子", "fizzO": "橘子气泡水", "fizzC": "可乐气泡水", "fizzL": "荔枝气泡水", "soap": "肥皂球"};
+const rail=document.querySelector('#rail'),cards=[],posLabel=document.querySelector('#position');
+let current=0;
 for(const [id,name] of Object.entries(toys)){
-const el=document.createElement('button');el.className='card';el.dataset.name=name;el.dataset.toy=id;el.textContent=name;
-el.addEventListener('click',()=>{document.querySelectorAll('.card').forEach(c=>c.classList.toggle('selected',c===el))});choose.append(el)}
+ const el=document.createElement('button');el.className='card';el.dataset.name=name;el.dataset.toy=id;el.textContent=name;
+ el.addEventListener('click',()=>{
+  current=cards.indexOf(el);
+  cards.forEach(c=>{c.classList.toggle('selected',c===el);c.setAttribute('aria-pressed',String(c===el))});
+  rail.scrollTo({left:el.offsetLeft-rail.offsetLeft+(el.offsetWidth-rail.clientWidth)/2,behavior:'smooth'});
+  posLabel.textContent=name+' · '+(current+1)+' / '+cards.length;
+ });rail.append(el);cards.push(el);
+}
+function shiftModel(n){cards[(current+n+cards.length)%cards.length].click()}
+document.querySelector('#prev').onclick=()=>shiftModel(-1);
+document.querySelector('#next').onclick=()=>shiftModel(1);
+document.addEventListener('keydown',e=>{if(!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftModel(e.key==='ArrowLeft'?-1:1)}});
 </script><script src="lab-bundle.js"></script>
 <script>document.querySelector('.card').click()</script></body></html>
