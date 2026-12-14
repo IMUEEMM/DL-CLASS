@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data: blob:;font-src 'self' data:;connect-src 'none';form-action 'none';base-uri 'none'">
+ <meta charset="utf-8"><script>
+ const exhibitionStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})();
+ async function offlineRequest(u){if(window.archiveData?.[u])return new Response(JSON.stringify(window.archiveData[u]));throw new Error('展厅仅开放离线体验')}
+ document.addEventListener("click",e=>{const link=e.target.closest('a[href^="#"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView({behavior:'smooth'})}});
+ </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拼豆图纸生成器 · MARD 221</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stardew-decor flower f1" aria-hidden="true"></div>
+  <div class="stardew-decor flower f2" aria-hidden="true"></div>
+  <div class="stardew-decor flower f3" aria-hidden="true"></div>
+  <div class="stardew-decor butterfly b1" aria-hidden="true"></div>
+  <div class="stardew-decor butterfly b2" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>拼豆图纸生成器</h1>
+        <p>图片转 MARD 221 色号图纸 · 支持深度学习像素风预处理</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnTheme" class="btn ghost" type="button">星露谷像素风</button>
+      <button id="btnDemo" class="btn ghost" type="button">加载示例图</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>1. 上传图片</h2>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="上传图片">
+        <div class="drop-icon" aria-hidden="true"></div>
+        <p><strong>点击选择</strong> 或拖拽图片到这里</p>
+        <p class="hint">图片只在浏览器本地处理，不会上传服务器</p>
+        <p class="hint">可选：先用 dl/infer.py 做照片→像素风预处理，再上传结果</p>
+      </div>
+      <input id="fileInput" type="file" accept="image/*" hidden>
+      <div id="sourceInfo" class="source-info" hidden>
+        <img id="sourceThumb" alt="原图缩略图">
+        <div>
+          <div id="sourceName" class="source-name"></div>
+          <div id="sourceSize" class="hint"></div>
+        </div>
+      </div>
+
+      <h2>2. 图纸尺寸</h2>
+      <div class="preset-row" id="presetRow">
+        <button class="chip" data-w="29" data-h="29" type="button">29×29</button>
+        <button class="chip" data-w="52" data-h="52" type="button">52×52</button>
+        <button class="chip active" data-w="78" data-h="78" type="button">78×78</button>
+        <button class="chip" data-w="104" data-h="104" type="button">104×104</button>
+        <button class="chip" data-w="120" data-h="120" type="button">120×120</button>
+      </div>
+      <div class="grid two">
+        <label>宽度（颗）<input id="widthInput" type="number" min="4" max="200" value="78"></label>
+        <label>高度（颗）<input id="heightInput" type="number" min="4" max="200" value="78"></label>
+      </div>
+      <label class="check"><input id="lockRatio" type="checkbox"> 锁定原图比例（改宽度时自动算高度）</label>
+      <div class="grid two">
+        <label>豆子规格
+          <select id="beadSize">
+            <option value="2.6">2.6 mm 小豆</option>
+            <option value="5">5 mm 标准豆</option>
+          </select>
+        </label>
+        <label>成品约
+          <output id="sizeEstimate" class="output">20.3 × 20.3 cm</output>
+        </label>
+      </div>
+
+      <h2>3. 颜色与算法</h2>
+      <div class="grid two">
+        <label>颜色匹配
+          <select id="matchMode">
+            <option value="lab">LAB 色差（推荐）</option>
+            <option value="rgb">RGB 欧氏距离</option>
+          </select>
+        </label>
+        <label>色号数量（-1 = AI 自动）
+          <input id="colorLimit" type="number" min="-1" max="221" value="-1" placeholder="-1 = AI 自动识别">
+        </label>
+      </div>
+      <div class="preset-row color-limit-row" id="colorLimitRow">
+        <button class="chip active" data-n="-1" type="button">AI 自动识别</button>
+        <button class="chip" data-n="8" type="button">8 色</button>
+        <button class="chip" data-n="16" type="button">16 色</button>
+        <button class="chip" data-n="32" type="button">32 色</button>
+        <button class="chip" data-n="0" type="button">全部</button>
+      </div>
+      <label class="check"><input id="removeBg" type="checkbox"> 去除背景（透明）</label>
+      <label>背景容差 <span id="toleranceVal">40</span>
+        <input id="tolerance" type="range" min="0" max="120" value="40">
+      </label>
+      <div class="grid two">
+        <label>亮度 <span id="brightnessVal">0</span>
+          <input id="brightness" type="range" min="-60" max="60" value="0">
+        </label>
+        <label>饱和度 <span id="saturationVal">100</span>%
+          <input id="saturation" type="range" min="0" max="200" value="100">
+        </label>
+      </div>
+      <p class="hint">LAB 比 RGB 更接近人眼观感；「AI 自动识别」会用肘部法分析图片色簇，自动推荐用几种豆子，也可手动选 8/16/32 色或自定义（0 = 不限）；生成后点色号用量里的「替换」可把整张图该色号一键换成别的色；「去除背景」只把与图片四边连通的浅色背景留空；预览中空格为无数字的白色小方格，导出 PNG 为真实透明。</p>
+
+      <div class="button-row">
+        <button id="btnGenerate" class="btn primary" type="button">生成图纸</button>
+        <button id="btnReset" class="btn ghost" type="button">重置参数</button>
+      </div>
+    </section>
+
+    <section class="panel result">
+      <div class="result-head">
+        <h2>4. 图纸预览</h2>
+        <div class="view-tools">
+          <label>缩放 <input id="zoom" type="range" min="6" max="22" value="12"></label>
+          <label class="check"><input id="showGrid" type="checkbox" checked> 网格线</label>
+          <label class="check"><input id="showCodes" type="checkbox" checked> 显示色号</label>
+          <label class="check"><input id="showAxis" type="checkbox" checked> 行列坐标</label>
+        </div>
+      </div>
+      <div id="canvasWrap" class="canvas-wrap">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true"></div>
+          <p>上传图片后点击「生成图纸」</p>
+        </div>
+        <canvas id="patternCanvas" hidden></canvas>
+      </div>
+      <p class="hint">画布四周标有行列坐标，下方按用量排出每个色号及所需豆数；按原始尺寸显示可滚动查看，格子小于 18px 时自动隐藏色号。</p>
+      <div id="hoverInfo" class="hover-info" hidden></div>
+
+      <div class="stats-head">
+        <h2>色号用量</h2>
+        <div class="button-row compact">
+          <button id="btnCsv" class="btn ghost" type="button" disabled>导出 CSV</button>
+          <button id="btnPng" class="btn ghost" type="button" disabled>导出 PNG</button>
+          <button id="btnPrint" style="display:none" class="btn ghost" type="button" disabled>打印 / PDF</button>
+        </div>
+      </div>
+      <div id="stats" class="stats"><p class="hint">生成后显示每个色号的豆子数量，点色块可手动换色。</p></div>
+    </section>
+  </main>
+
+  <div id="colorModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">替换颜色 · A1</h3>
+        <button id="modalClose" class="btn ghost" type="button">关闭</button>
+      </div>
+      <input id="colorSearch" type="search" placeholder="搜索色号，如 A12">
+      <div id="colorGrid" class="color-grid"></div>
+    </div>
+  </div>
+
+  <script src="data/palette221.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

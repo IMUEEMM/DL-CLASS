@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; connect-src 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>捏捏星球 · 软体实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ffe6d8;font:16px system-ui;color:#542e25;overflow:hidden}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}button{font:inherit;cursor:pointer;color:inherit;background:#fffc;border:0;border-radius:30px;padding:.52em 1.02em;box-shadow:0 2px 12px #63351c12}
+button:hover,button.on,.selected{background:#50273d;color:white}nav,aside,#cleanExit{position:fixed;display:flex;flex-wrap:wrap;z-index:1;gap:6px;left:12px;right:12px;justify-content:center;align-items:center}nav{top:12px}aside,#cleanExit{bottom:14px}#tools,#feel{display:flex;gap:4px}#cleanExit{display:none}.clean :is(nav,aside){display:none}.clean #cleanExit{display:block}#toyTitle,#back{display:none}
+@media(max-width:650px){button{font-size:14px;padding:.45em .72em}nav,aside{left:4px;right:4px}#feel{order:4}}
+</style><body><canvas id="stage" aria-label="捏住模型并拖动"></canvas><button id="back">返回</button><button id="toyTitle">沉浸</button><button id="cleanExit">显示控制栏</button>
+<nav id="choose"></nav>
+<aside><div id="tools"><button data-tool="poke" class="on">戳</button><button data-tool="pinch">捏</button><button data-tool="press">压</button></div>
+<div id="feel"><button data-feel="bouncy" class="on">Q 弹</button><button data-feel="slow">奶油</button><button data-feel="water">水感</button></div>
+<button id="reset">复原</button><button id="sound" aria-label="音效">🔊</button></aside>
+<script>
+const toys={cake:'草莓蛋糕',cat:'奶油小猫',donut:'甜甜圈',burger:'汉堡',mango:'芒果',slime:'史莱姆'};
+for(const [id,name] of Object.entries(toys)){
+const el=document.createElement('button');el.className='card';el.dataset.name=name;el.dataset.toy=id;el.textContent=name;
+el.addEventListener('click',()=>{document.querySelectorAll('.card').forEach(c=>c.classList.toggle('selected',c===el))});choose.append(el)}
+</script><script src="lab-bundle.js"></script>
+<script>document.querySelector('.card').click()</script></body></html>

@@ -1,0 +1,280 @@
+/*
+ * 拼豆图纸生成器 · 样式
+ * 基础主题为清爽的浅色界面；body.stardew 切换到星露谷像素风（纯视觉）。
+ */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --text: #22262b;
+  --muted: #68707a;
+  --border: #dfe3e8;
+  --accent: #2f7d5b;
+  --accent-soft: #e6f2ec;
+  --accent-2: #3a6ea5;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+/* 保证 [hidden] 生效：display:flex 等规则不能覆盖它 */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 28px; height: 28px;
+  background:
+    linear-gradient(90deg, var(--accent) 50%, transparent 50%) 0 0 / 14px 14px,
+    linear-gradient(90deg, transparent 50%, var(--accent-2) 50%) 14px 14px / 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.brand h1 { font-size: 18px; margin: 0; font-weight: 600; }
+.brand p { margin: 0; color: var(--muted); font-size: 12px; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 布局与面板 ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 24px 32px;
+  align-items: start;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.panel h2 { font-size: 14px; margin: 22px 0 10px; font-weight: 600; }
+.panel h2:first-child { margin-top: 0; }
+
+/* ---------- 上传区 ---------- */
+.dropzone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  padding: 22px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone p { margin: 4px 0; }
+.drop-icon {
+  width: 26px; height: 20px; margin: 0 auto 8px;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  position: relative;
+}
+.drop-icon::after {
+  content: ""; position: absolute; left: 8px; top: -8px;
+  width: 6px; height: 6px;
+  border-left: 2px solid var(--accent); border-top: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+.hint { color: var(--muted); font-size: 12px; }
+.source-info { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.source-info img { width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--border); border-radius: 6px; }
+.source-name { font-weight: 500; word-break: break-all; }
+
+/* ---------- 表单控件 ---------- */
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.color-limit-row { margin: -2px 0 12px; }
+
+.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+label input, label select, label output {
+  display: block; width: 100%; margin-top: 4px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text);
+  padding: 7px 9px; font: inherit; font-size: 13px;
+}
+label input[type="range"] { padding: 0; border: 0; }
+.output { font-variant-numeric: tabular-nums; }
+label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 8px 0; }
+label.check input { width: auto; margin: 0; }
+
+.btn {
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text);
+  padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ghost:disabled { opacity: .5; cursor: not-allowed; }
+.button-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.button-row.compact { margin-top: 0; }
+
+/* ---------- 结果区 ---------- */
+.result-head, .stats-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.result-head h2, .stats-head h2 { margin: 0 0 12px; }
+.view-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.view-tools label { margin: 0; font-size: 12px; }
+.view-tools input[type="range"] { width: 90px; }
+.view-tools label.check { font-size: 12px; }
+
+.canvas-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 420px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: auto; padding: 12px;
+}
+/* 按原始尺寸显示，滚动查看；色号需要足够大的格子才清晰 */
+#patternCanvas { image-rendering: pixelated; max-width: none; height: auto; }
+.empty-state { text-align: center; color: var(--muted); }
+.empty-icon {
+  width: 34px; height: 34px; margin: 0 auto 10px;
+  border: 2px dashed var(--border); border-radius: 6px;
+}
+.hover-info { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+/* ---------- 用量统计 ---------- */
+.stats { margin-top: 10px; max-height: 260px; overflow: auto; border-top: 1px solid var(--border); }
+.stat-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.swatch { width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 3px; flex: none; }
+.stat-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 42px; }
+.stat-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-bar { height: 4px; background: var(--accent-soft); border-radius: 2px; flex: 1; max-width: 120px; overflow: hidden; }
+.stat-bar span { display: block; height: 100%; background: var(--accent); }
+.stat-replace {
+  margin-left: 6px; flex: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer;
+}
+.stat-replace:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 换色弹窗 ---------- */
+.modal { position: fixed; inset: 0; background: rgba(20,24,28,.42); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-card { background: var(--surface); border-radius: var(--radius); width: min(560px, 100%); max-height: 80vh; overflow: auto; padding: 18px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; }
+.modal-head h3 { margin: 0 0 10px; font-size: 15px; }
+#colorSearch { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; margin-bottom: 12px; }
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.color-item {
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px; cursor: pointer;
+  background: var(--surface); font: inherit; font-size: 11px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.color-item:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.color-chip {
+  display: block; height: 34px; border-radius: 4px;
+  border: 1px solid rgba(0,0,0,0.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; font-weight: 700; line-height: 32px; text-align: center;
+}
+.color-hex { text-align: center; color: var(--muted); font-size: 10px; }
+
+/* ---------- 星露谷像素风主题 ---------- */
+.stardew-decor { display: none; }
+body.stardew {
+  --bg: #d9f0c8;
+  --surface: #fffdf2;
+  --surface-2: #eaf4e2;
+  --text: #2f4230;
+  --muted: #6b8168;
+  --border: #5c7a4a;
+  --accent: #5c9b52;
+  --accent-soft: #dcefd2;
+  position: relative;
+  background: linear-gradient(180deg, #bfe6f2 0%, #d9f0c8 58%, #c9e6a8 100%);
+  font-family: "Courier New", ui-monospace, monospace;
+  color: #2f4230;
+}
+body.stardew .stardew-decor {
+  display: block; position: absolute; width: 4px; height: 4px;
+  pointer-events: none; image-rendering: pixelated; z-index: 0;
+}
+body.stardew .flower {
+  background: #ffd75e;
+  box-shadow:
+    0 -4px #ff8fa3, 0 4px #ff8fa3, -4px 0 #ff8fa3, 4px 0 #ff8fa3,
+    0 8px #4a8a3a, -4px 8px #4a8a3a, 4px 8px #4a8a3a;
+}
+body.stardew .f1 { top: 18%; left: 2%; }
+body.stardew .f2 { top: 62%; left: 1.5%; }
+body.stardew .f3 { top: 38%; right: 1.5%; }
+body.stardew .butterfly {
+  background: #8e6bd8;
+  box-shadow: -4px 0 #b28ce6, 4px 0 #b28ce6, -8px -4px #d7b6f5, 8px -4px #d7b6f5, 0 4px #5b4a8a;
+}
+body.stardew .b1 { top: 24%; right: 2.5%; }
+body.stardew .b2 { top: 74%; right: 2%; }
+body.stardew .topbar, body.stardew .layout { position: relative; z-index: 1; }
+body.stardew .topbar {
+  background: #fffdf2;
+  border-bottom: 3px solid #5c7a4a;
+  box-shadow: 0 3px 0 #a8c49a;
+}
+body.stardew .brand h1 {
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 16px; letter-spacing: 1px; text-shadow: 2px 2px 0 #c8ddb8;
+}
+body.stardew .brand p, body.stardew .hint { color: #6b8168; }
+body.stardew .panel {
+  background: #fffdf2;
+  border: 3px solid #5c7a4a;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(92,122,74,.25);
+}
+body.stardew .dropzone, body.stardew .canvas-wrap {
+  background: #eaf4e2; border: 2px dashed #7fa36d; border-radius: 0;
+}
+body.stardew .btn, body.stardew .chip {
+  border: 2px solid #5c7a4a; border-radius: 0;
+  background: #f4f7e8; color: #2f4230;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.08), 2px 2px 0 #5c7a4a;
+}
+body.stardew .btn.primary, body.stardew .chip.active { background: #6ba85c; color: #fff; border-color: #3f6a38; }
+body.stardew label input, body.stardew label select, body.stardew label output {
+  background: #fff; color: #2f4230; border: 2px solid #5c7a4a; border-radius: 0;
+}
+body.stardew .stats { border-top: 2px solid #5c7a4a; }
+body.stardew .stat-row { border-bottom: 1px dashed #a8c49a; }
+body.stardew .modal-card {
+  background: #fffdf2; color: #2f4230; border: 3px solid #5c7a4a;
+  border-radius: 0; box-shadow: 4px 4px 0 rgba(92,122,74,.25);
+}
+body.stardew .color-item { background: #f4f7e8; border: 2px solid #5c7a4a; color: #2f4230; border-radius: 0; }
+body.stardew #colorSearch { background: #fff; color: #2f4230; border: 2px solid #5c7a4a; }
+body.stardew .swatch { border-color: #5c7a4a; }
+body.stardew .brand-mark {
+  background: linear-gradient(90deg, #6ba85c 50%, transparent 50%) 0 0 / 14px 14px,
+              linear-gradient(90deg, transparent 50%, #ffd75e 50%) 14px 14px / 14px 14px;
+}
+
+/* ---------- 自适应 ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .topbar { padding: 12px 16px; }
+  .layout { padding: 12px 16px 24px; }
+}

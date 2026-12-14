@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420"><rect fill="#ffb7a0" width="800" height="420"/><circle cx="400" cy="214" r="185" fill="#fff0bc"/>
+<g stroke="#493044" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<path fill="var(--fur,#f69148)" d="M270 194L266 76 353 136Q400 123 448 136L532 76 529 194C630 374 174 374 270 194Z"/>
+<path d="M285 112L290 170 325 143ZM514 112L510 170 475 143Z" fill="#ffccc3" stroke="none"/>
+<path d="M373 139l7 24m20-30v39m26-34-6 24" stroke="#ab5536"/>
+<ellipse fill="#fff5e4" cx="400" cy="263" rx="77" ry="39" stroke="none"/>
+<g fill="none"><path class="eyes" d="M317 225q16-27 33 0m100 0q16-27 33 0"/><path d="M395 240h10l-5 7zm5 4v10q-20 25-32 4m32-4q20 25 32 4M295 245l-80-17m78 36-80 10m292-29 80-17m-78 36 80 10" stroke-width="7"/></g>
+<path d="M339 311q60 21 122 0" stroke="#368c90" stroke-width="15"/><circle cx="400" cy="338" r="17" fill="#ffc239" stroke-width="5"/></g><text x="400" y="217" fill="#fff" font-family="serif" font-size="30" text-anchor="middle" font-weight="bold">✦　　　　　　　　　✦</text></svg>

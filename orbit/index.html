@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行星轨道观测台 · 展厅演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#040813;color:#f8fbff;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden;height:100dvh;display:flex;flex-direction:column;--cyan:#8efbe5}
+button,select{font:inherit;cursor:pointer;border:1px solid #9ecaff38;background:#0b1729;color:inherit;padding:7px 13px;border-radius:9px}button:hover,button[aria-pressed=true]{color:#071526;background:var(--cyan)}button:focus-visible,select:focus-visible{outline:2px solid var(--cyan)}
+main{flex:1;position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;background:radial-gradient(ellipse 62% 78% at 52% 40%,#112343 0%,#090e22 53%,#020610 100%)}canvas:active{cursor:grabbing}
+header,aside{position:absolute;top:17px;pointer-events:none;text-shadow:0 1px 6px #000,0 1px 9px #000}header{left:22px}aside{right:22px;text-align:right}strong{font-size:clamp(17px,2.1vw,25px)}small{display:block;letter-spacing:1.7px;color:var(--cyan);font:11px/1.8 ui-monospace,monospace}#period,#day{font-size:13px;color:#ccdaee}
+footer{border-top:1px solid #99b3d633;padding:10px 12px;background:#09101e;text-align:center}nav,section{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}nav{margin-bottom:9px}nav button{padding:5px 12px;border-radius:30px;white-space:nowrap}section{gap:10px;font-size:13px}input{width:96px;accent-color:var(--cyan);vertical-align:middle}label{white-space:nowrap}p{position:absolute;bottom:6px;width:100%;text-align:center;margin:0;color:#9eb4d0;font-size:12px;pointer-events:none;text-shadow:1px 1px 3px #050715}a{color:inherit}
+@media(max-width:610px){header{left:11px}aside{right:11px}header,aside{top:8px}small{font-size:10px}#period,#day{font-size:11px}nav{display:grid;grid-template-columns:repeat(4,1fr)}section{gap:6px}button,select{padding:5px 8px}input{width:70px}footer{padding:8px}p{font-size:10px}}
+@media(max-height:355px){footer{padding:4px}nav{display:flex;margin-bottom:3px;gap:4px}nav button{font-size:12px;padding:3px 6px}button,select{padding:3px 6px}p,small{display:none}}
+</style></head><body>
+<main><canvas aria-label="太阳系轨道示意图，可拖动旋转，也可以用下方按钮选择行星"></canvas>
+<header><small>ORBIT / 08</small><strong>行星轨道观测台</strong><div id="day"></div></header>
+<aside><small id="en"></small><strong id="name"></strong><div id="period"></div></aside>
+<p>拖动旋转 · 点选行星 · 大小、轨道与初始位置为示意</p></main>
+<footer><nav aria-label="选择观测行星"></nav><section>
+<button id="toggle">暂停</button><select aria-label="时间速度"><option value="2">2 天 / 秒</option><option value="12" selected>12 天 / 秒</option><option value="60">60 天 / 秒</option><option value="365.25">1 年 / 秒</option></select>
+<label>缩放 <input aria-label="缩放" type="range" min="65" max="220" value="100"></label>
+<button id="reset">复位</button></section></footer>
+<script src="orbit.js"></script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang=zh><head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data: blob:;font-src 'self' data:;connect-src 'none';form-action 'none';base-uri 'none'">
+ <meta charset="utf-8"><script>
+ const exhibitionStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})();
+ async function offlineRequest(u){if(window.archiveData?.[u])return new Response(JSON.stringify(window.archiveData[u]));throw new Error('展厅仅开放离线体验')}
+ document.addEventListener("click",e=>{const link=e.target.closest('a[href^="#"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView({behavior:'smooth'})}});
+ </script><meta name=viewport content="width=device-width,initial-scale=1"><title>主题体验</title><style>
+*{box-sizing:border-box}body{background:#ffb7a0;color:#493044;font:16px/1.5 system-ui;margin:0;text-align:center;min-height:100dvh;display:grid;place-items:center}main{width:min(93%,660px);padding:22px 0}small{font-size:12px;letter-spacing:.2em}h1{margin:10px 0;font-size:clamp(26px,5vw,42px)}button{border:0;color:#ffb7a0;background:#493044;border-radius:50px;padding:12px 19px;font:inherit;margin:5px;cursor:pointer;transition:.15s}button:active{transform:scale(.93)}article{margin:16px 0;padding:16px;background:#ffffffab;border-radius:26px}#pet{padding:0;width:min(98%,68vh);background:transparent;touch-action:none;user-select:none}svg{display:block;width:100%}b{font-size:24px}.bump{animation:bump .34s ease}@keyframes bump{50%{transform:translateY(-7px) scale(1.04)}}#toast{position:fixed;pointer-events:none;font-size:38px;color:#e63d3d;opacity:0}meter{width:80%;height:24px}#log{max-height:110px;overflow:auto}p{margin:10px auto}.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #0002}button:disabled{opacity:.4}
+</style></head><body><main><small>IMU　/　展厅代制 DEMO</small><h1>今天，和谁玩？</h1><button id="pet" aria-label="摸摸小猫"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420"><rect fill="#ffb7a0" width="800" height="420"/><circle cx="400" cy="214" r="185" fill="#fff0bc"/>
+<g stroke="#493044" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<path fill="var(--fur,#f69148)" d="M270 194L266 76 353 136Q400 123 448 136L532 76 529 194C630 374 174 374 270 194Z"/>
+<path d="M285 112L290 170 325 143ZM514 112L510 170 475 143Z" fill="#ffccc3" stroke="none"/>
+<path d="M373 139l7 24m20-30v39m26-34-6 24" stroke="#ab5536"/>
+<ellipse fill="#fff5e4" cx="400" cy="263" rx="77" ry="39" stroke="none"/>
+<g fill="none"><path class="eyes" d="M317 225q16-27 33 0m100 0q16-27 33 0"/><path d="M395 240h10l-5 7zm5 4v10q-20 25-32 4m32-4q20 25 32 4M295 245l-80-17m78 36-80 10m292-29 80-17m-78 36 80 10" stroke-width="7"/></g>
+<path d="M339 311q60 21 122 0" stroke="#368c90" stroke-width="15"/><circle cx="400" cy="338" r="17" fill="#ffc239" stroke-width="5"/></g></svg></button><div id="toast">♥</div><p id="msg" aria-live="polite">点一点，或在猫咪头上来回抚摸</p><meter id="m" value="0" max="10"></meter><div id="list"></div></main><script>const el=id=>document.getElementById(id);
+let n=0,last=0;const colors=['#f69148','#a3b3c8','#fffdfb'],scores=[0,0,0];
+function msg(){const a=scores[n];el('m').value=a;el('msg').textContent=['来摸摸我的头吧','喵～','呼噜呼噜…','蹭蹭你的手','今天最喜欢你啦！'][Math.min(4,Math.ceil(a/3))]+'　♥ '+a+'/10'}
+;['橘子','小雨','雪团'].forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{n=i;el('pet').style.setProperty('--fur',colors[i]);msg()};el('list').append(b)});
+function stroke(e){last=performance.now();scores[n]=Math.min(10,scores[n]+1);msg();let heart=el('toast');heart.style.left=(e.clientX||innerWidth/2)-15+'px';heart.style.top=(e.clientY||innerHeight/2)-44+'px';heart.animate([{opacity:1},{opacity:0,transform:'translateY(-60px) scale(1.8)'}],600);el('pet').querySelector('svg').animate([{transform:'rotate(0)'},{transform:'rotate(-3deg)'},{transform:'rotate(0)'}],360)}
+el('pet').onclick=stroke;el('pet').onpointermove=e=>{if(e.buttons&&performance.now()-last>120)stroke(e)}
+</script></body></html>

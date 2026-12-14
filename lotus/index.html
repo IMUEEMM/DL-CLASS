@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data: blob:;font-src 'self' data:;connect-src 'none';form-action 'none';base-uri 'none'">
+ <meta charset="utf-8"><script>
+ const exhibitionStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})();
+ async function offlineRequest(u){if(window.archiveData?.[u])return new Response(JSON.stringify(window.archiveData[u]));throw new Error('展厅仅开放离线体验')}
+ document.addEventListener("click",e=>{const link=e.target.closest('a[href^="#"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView({behavior:'smooth'})}});
+ </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵签阁 · AI 决策占卜</title>
+<style>
+  :root{
+    --bg:#f6f1e7;
+    --paper:#fffdf8;
+    --paper-2:#fff9ea;
+    --surface:#ffffff;
+    --surface-alt:#faf6ed;
+    --ink:#302b25;
+    --ink-2:#5c5145;
+    --muted:#8b8072;
+    --line:#e7dcc8;
+    --red:#b23a2e;
+    --red-deep:#8e2c23;
+    --gold:#c39a2e;
+    --green:#4f7a5b;
+    --blue:#55779a;
+    --track:#f0e9dc;
+    --chip-bg:#f7f2e8;
+    --warn-bg:#fff3f0;
+    --warn-line:#efc9c1;
+    --gold-bg:#f6eccf;
+    --shadow:0 10px 34px rgba(88,64,32,.09);
+    --shadow-strong:0 10px 26px rgba(90,60,20,.14);
+    --radius:18px;
+  }
+  [data-theme="dark"]{
+    --bg:#171512;
+    --paper:#211e1a;
+    --paper-2:#2b2620;
+    --surface:#26221d;
+    --surface-alt:#2e2923;
+    --ink:#ece3d2;
+    --ink-2:#c9bda8;
+    --muted:#9c9080;
+    --line:#3d362c;
+    --red:#e05a4a;
+    --red-deep:#c44132;
+    --gold:#d4af5a;
+    --green:#7bab8b;
+    --blue:#7fa5c7;
+    --track:#332e26;
+    --chip-bg:#302b24;
+    --warn-bg:#3a2420;
+    --warn-line:#6b3a32;
+    --gold-bg:#3a3220;
+    --shadow:0 10px 34px rgba(0,0,0,.35);
+    --shadow-strong:0 10px 26px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%,rgba(195,154,46,.10),transparent 34%),
+      radial-gradient(circle at 88% 22%,rgba(178,58,46,.08),transparent 30%),
+      var(--bg);
+    min-height:100vh;transition:background .3s,color .3s;
+  }
+  [data-theme="dark"] body{
+    background:
+      radial-gradient(circle at 12% 8%,rgba(212,175,90,.08),transparent 34%),
+      radial-gradient(circle at 88% 22%,rgba(224,90,74,.06),transparent 30%),
+      var(--bg);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(120,100,60,.018) 3px,rgba(120,100,60,.018) 4px);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 64px;position:relative;z-index:1}
+  header{text-align:center;margin-bottom:28px;position:relative}
+  .top-tools{position:absolute;top:0;right:0;display:flex;gap:8px}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);cursor:pointer;display:grid;place-items:center;
+    transition:.2s;font-size:16px;
+  }
+  .icon-btn:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+  .icon-btn.on{color:var(--gold);border-color:var(--gold)}
+  .brand{display:flex;align-items:center;justify-content:center;gap:14px}
+  .brand-mark{
+    width:46px;height:46px;display:grid;place-items:center;
+    border:2px solid var(--red);border-radius:8px;color:var(--red);
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:26px;
+    transform:rotate(-4deg);background:rgba(178,58,46,.06);
+  }
+  h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:34px;margin:0;letter-spacing:3px}
+  .subtitle{margin:10px 0 0;color:var(--muted);font-size:14px;letter-spacing:1px}
+  .badge{
+    display:inline-block;margin-top:12px;padding:4px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px;
+  }
+  .daily{
+    margin:20px auto 0;max-width:560px;display:flex;align-items:center;gap:16px;
+    background:linear-gradient(135deg,var(--paper-2),var(--paper));
+    border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .daily::after{
+    content:"";position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;
+    background:radial-gradient(circle,rgba(195,154,46,.14),transparent 70%);
+  }
+  .daily-taiji{width:44px;height:44px;flex:0 0 auto;animation:spin 18s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .daily-body{flex:1;min-width:0}
+  .daily-tag{font-size:11px;color:var(--gold);letter-spacing:2px;font-weight:700}
+  .daily-poem{font-family:"Songti SC",serif;font-size:14px;color:var(--ink-2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .daily-yiji{display:flex;gap:10px;margin-top:6px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .daily-yiji b{color:var(--red);font-weight:600}
+  .daily-level{font-family:"Songti SC",serif;font-size:19px;color:var(--red);font-weight:700;white-space:nowrap}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 26px;box-shadow:var(--shadow);margin-bottom:20px;
+    transition:background .3s,border-color .3s;
+  }
+  .card h2{font-family:"Songti SC","Noto Serif SC",serif;font-size:20px;margin:0 0 16px;letter-spacing:1px}
+  .field-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  label.field-label{display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+  .random-btn{
+    border:1px dashed var(--line);background:var(--surface-alt);color:var(--muted);
+    border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;transition:.2s;
+  }
+  .random-btn:hover{border-color:var(--gold);color:var(--gold)}
+  textarea{
+    width:100%;min-height:88px;resize:vertical;padding:14px 15px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    font-size:15px;line-height:1.7;color:var(--ink);outline:none;
+    transition:border-color .2s,box-shadow .2s,background .3s;
+  }
+  textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(195,154,46,.13)}
+  .counter{text-align:right;font-size:11px;color:var(--muted);margin-top:4px;min-height:14px}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;align-items:center}
+  .examples span{font-size:12px;color:var(--muted)}
+  .chip-btn{
+    border:1px dashed var(--line);background:var(--paper-2);color:var(--ink-2);
+    border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;transition:.2s;
+  }
+  .chip-btn:hover{border-color:var(--red);color:var(--red);background:var(--warn-bg)}
+  .mood-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .mood-row>span{font-size:12px;color:var(--muted);margin-right:2px}
+  .mood{
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:5px 12px;font-size:12px;cursor:pointer;color:var(--ink-2);transition:.2s;
+  }
+  .mood:hover{border-color:var(--gold)}
+  .mood.active{background:var(--gold-bg);border-color:var(--gold);color:var(--gold);font-weight:600}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .mode{
+    border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 8px;
+    cursor:pointer;text-align:center;transition:.2s;color:var(--ink-2);
+  }
+  .mode svg{display:block;margin:0 auto 6px}
+  .mode b{display:block;font-size:14px;font-weight:600}
+  .mode small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+  .mode:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .mode.active{border-color:var(--red);background:var(--warn-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .mode.active small{color:var(--red);opacity:.75}
+  .primary{
+    width:100%;border:none;border-radius:12px;padding:14px;cursor:pointer;
+    background:linear-gradient(135deg,var(--red),var(--red-deep));color:#fff;
+    font-size:16px;letter-spacing:3px;font-family:"Songti SC","Noto Serif SC",serif;
+    box-shadow:0 8px 20px rgba(178,58,46,.24);transition:.2s;
+  }
+  .primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 24px rgba(178,58,46,.3)}
+  .primary:disabled{opacity:.55;cursor:wait}
+  .hint{color:var(--red);font-size:12px;min-height:16px;margin-top:9px}
+  .easter-egg{
+    display:block;width:100%;margin-top:12px;padding:8px 12px;
+    border:1px dashed var(--line);border-radius:9px;cursor:pointer;
+    background:transparent;color:var(--muted);font-size:11px;letter-spacing:1px;
+    transition:.25s;text-align:center;
+  }
+  .easter-egg:hover{border-color:var(--gold);color:var(--gold);background:rgba(200,167,105,.08)}
+  .easter-egg b{color:var(--red);font-weight:600}
+  [data-theme="dark"] .easter-egg:hover{background:rgba(212,175,55,.1)}
+  .stage{min-height:210px;display:grid;place-items:center;text-align:center}
+  .stage-tip{color:var(--muted);font-size:13px;letter-spacing:1px;margin-top:14px}
+  .tube{animation:shakeTube .48s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 12px 14px rgba(120,80,30,.28))}
+  @keyframes shakeTube{
+    0%,100%{transform:rotate(0) translateY(0)}
+    18%{transform:rotate(-11deg) translateY(-5px)}
+    42%{transform:rotate(9deg) translateY(0)}
+    68%{transform:rotate(-7deg) translateY(-7px)}
+    86%{transform:rotate(5deg) translateY(-2px)}
+  }
+  .tube .sticks{animation:stickWobble .48s ease-in-out infinite;transform-origin:64px 62px}
+  @keyframes stickWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  .draw-reveal{animation:rise .55s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(28px) rotate(-7deg) scale(.9)}to{opacity:1;transform:none}}
+  .slip{
+    display:inline-block;background:var(--paper-2);border:1px solid #d9c492;
+    border-left:5px solid var(--red);border-radius:6px;padding:18px 26px;
+    box-shadow:var(--shadow-strong);
+  }
+  .slip .num{font-family:"Songti SC",serif;font-size:42px;color:var(--red);line-height:1}
+  .slip .txt{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:2px}
+  .coins{display:flex;gap:18px;justify-content:center;perspective:600px}
+  .coin{
+    width:62px;height:62px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#f7e3a8,#d9b566 52%,#a8802e);
+    border:3px solid #96732a;display:grid;place-items:center;position:relative;
+    font-family:"Songti SC",serif;font-size:19px;color:#5b4518;font-weight:700;
+    box-shadow:inset 0 0 0 5px rgba(255,255,255,.3),inset 0 -6px 10px rgba(90,60,15,.18),0 8px 14px rgba(100,75,25,.24);
+  }
+  .coin::after{content:"";width:17px;height:17px;background:#f6f1e7;border:2px solid #96732a;border-radius:3px;position:absolute;box-shadow:inset 0 1px 3px rgba(90,60,15,.35)}
+  [data-theme="dark"] .coin::after{background:#2b2620}
+  .coin span{position:relative;z-index:2;margin-top:-27px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  .coin.yang span{color:#b23a2e}
+  .coin.yin span{color:#5b4518}
+  .coin.flip{animation:flip .52s cubic-bezier(.3,.6,.4,1)}
+  @keyframes flip{
+    0%{transform:translateY(0) rotateY(0) scale(1)}
+    30%{transform:translateY(-26px) rotateY(220deg) scale(1.08)}
+    58%{transform:translateY(-3px) rotateY(460deg) scale(.97)}
+    80%{transform:translateY(-11px) rotateY(620deg) scale(1.03)}
+    100%{transform:translateY(0) rotateY(720deg) scale(1)}
+  }
+  .hex-lines{display:flex;flex-direction:column-reverse;gap:5px;margin-top:14px;align-items:center}
+  .yao{display:flex;align-items:center;gap:10px}
+  .bars{display:flex;gap:8px;width:76px}
+  .bar{height:7px;border-radius:4px;background:var(--ink)}
+  .bar.full{width:76px}
+  .bar.half{width:34px}
+  .yao-label{font-size:11px;color:var(--muted);width:72px;text-align:left}
+  .yao-label em{color:var(--red);font-style:normal}
+  .jiao-scene{display:flex;flex-direction:column;align-items:center}
+  /* 写实掷筊：木纹半月杯 + 真实抛掷弧线 + 翻滚 + 落地弹跳 + 动态软阴影 */
+  .cups{
+    display:flex;gap:52px;justify-content:center;align-items:flex-end;
+    perspective:1100px;min-height:150px;padding-top:44px;position:relative;
+  }
+  .cup{width:96px;height:70px;position:relative;perspective:900px}
+  .cup-shadow{
+    position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+    width:80px;height:14px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(60,40,18,.55),rgba(60,40,18,.18) 55%,transparent 75%);
+    filter:blur(4px);
+  }
+  .cup.flip .cup-shadow{animation:realShadow 1.5s cubic-bezier(.3,.5,.4,1) forwards}
+  /* 第二枚杯略微延迟，避免两枚完全同步，更真实 */
+  .cup:nth-child(2) .cup-tosser,
+  .cup:nth-child(2) .cup-flipper,
+  .cup:nth-child(2) .cup-shadow{animation-delay:.14s}
+  @keyframes realShadow{
+    0%  {transform:translateX(-50%) scale(1);opacity:.75}
+    18% {transform:translateX(-50%) scale(1.1);opacity:.85}
+    45% {transform:translateX(-50%) scale(.35);opacity:.12}
+    62% {transform:translateX(-50%) scale(.7);opacity:.4}
+    78% {transform:translateX(-50%) scale(.9);opacity:.6}
+    88% {transform:translateX(-50%) scale(1.05);opacity:.8}
+    100%{transform:translateX(-50%) scale(1);opacity:.75}
+  }
+  /* 抛掷：真实抛物线——向上抛起再受重力落下，落地两次小回弹 */
+  .cup-tosser{position:absolute;inset:0;transform-style:preserve-3d}
+  .cup.flip .cup-tosser{animation:realToss 1.5s cubic-bezier(.32,.02,.4,1) forwards}
+  @keyframes realToss{
+    0%  {transform:translate3d(0,0,0) scale(1)}
+    16% {transform:translate3d(0,-26px,0) scale(1.04)}
+    40% {transform:translate3d(0,-104px,0) scale(1.12)}
+    58% {transform:translate3d(0,-78px,0) scale(1.08)}
+    74% {transform:translate3d(0,-12px,0) scale(.98)}
+    82% {transform:translate3d(0,4px,0) scale(1.03,.94)}
+    90% {transform:translate3d(0,-6px,0) scale(.99,1.02)}
+    100%{transform:translate3d(0,0,0) scale(1)}
+  }
+  /* 翻滚：绕 X 轴整圈，结果与动画终态绑定，落定即显示对应阴阳面 */
+  .cup-flipper{position:absolute;inset:0;transform-style:preserve-3d}
+  .cup.flip.yang-target .cup-flipper{animation:realFlipYang 1.5s cubic-bezier(.4,.05,.35,1) forwards}
+  .cup.flip.yin-target .cup-flipper{animation:realFlipYin 1.5s cubic-bezier(.4,.05,.35,1) forwards}
+  @keyframes realFlipYang{0%{transform:rotateX(0)}100%{transform:rotateX(720deg)}}
+  @keyframes realFlipYin{0%{transform:rotateX(0)}100%{transform:rotateX(900deg)}}
+  /* 木质杯体：半月贝壳剖面 + 木纹 + 立体厚度 */
+  .cup-face{
+    position:absolute;left:4px;right:4px;top:5px;bottom:10px;
+    border-radius:52% 52% 40% 40% / 68% 68% 38% 38%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  }
+  .cup-face::after{
+    content:"";position:absolute;left:9%;right:9%;bottom:2px;height:10px;
+    border-radius:0 0 50% 50%;
+  }
+  /* 阳面：凸面朝上，暖色抛光木纹 */
+  .cup-yang{
+    background:
+      radial-gradient(ellipse at 46% 20%,rgba(255,250,232,.95) 0%,rgba(255,238,196,.5) 26%,transparent 55%),
+      repeating-linear-gradient(102deg,rgba(120,80,34,.06) 0 2px,transparent 2px 6px),
+      linear-gradient(162deg,#f3dbab,#d9b26e 52%,#b28a45);
+    border:2px solid #a57e3c;
+    box-shadow:inset 0 5px 10px rgba(255,255,255,.6),inset 0 -8px 14px rgba(88,58,20,.3),0 12px 18px rgba(80,52,22,.34),0 2px 0 #7d5c28;
+  }
+  .cup-yang::after{background:linear-gradient(#cf9f52,#8f6a2d);box-shadow:inset 0 -3px 4px rgba(60,38,12,.5)}
+  /* 阴面：凹面朝上，深色内壁木纹与内投影 */
+  .cup-yin{
+    transform:rotateX(180deg);
+    background:
+      radial-gradient(ellipse at 50% 74%,rgba(255,225,160,.22),transparent 58%),
+      repeating-linear-gradient(100deg,rgba(40,24,10,.14) 0 2px,transparent 2px 6px),
+      linear-gradient(162deg,#9c7844,#6c502c 58%,#49351d);
+    border:2px solid #6c5130;
+    box-shadow:inset 0 10px 16px rgba(28,17,6,.6),inset 0 -3px 6px rgba(255,255,255,.12),0 12px 18px rgba(80,52,22,.34);
+  }
+  .cup-yin::after{background:linear-gradient(#7c6240,#49351e);box-shadow:inset 0 -3px 4px rgba(18,10,4,.6)}
+  .cup-sigil{font-size:27px;line-height:1;z-index:1}
+  .cup-yang .cup-sigil{color:#a4421e;text-shadow:0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(120,70,20,.3)}
+  .cup-yin .cup-sigil{color:#f4e3ba;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .cup-name{font-family:"Songti SC",serif;font-size:13px;font-weight:700;letter-spacing:3px;margin-top:3px;z-index:1}
+  .cup-yang .cup-name{color:#7b4a1c}
+  .cup-yin .cup-name{color:#ead8ac}
+  .cup-en{font-size:7px;letter-spacing:2px;opacity:.7;margin-top:2px;z-index:1}
+  .cup-yang .cup-en{color:#94692f}
+  .cup-yin .cup-en{color:#c9b287}
+  .jiao-badge{
+    display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 20px;border-radius:99px;
+    font-family:"Songti SC",serif;font-size:15px;letter-spacing:2px;font-weight:700;
+    border:1px solid var(--line);color:var(--ink);background:var(--paper-2);
+    box-shadow:var(--shadow);animation:rise .45s ease;
+  }
+  .jiao-badge.sheng{color:#1a7a4c;border-color:#8ec9a8;background:rgba(30,130,80,.08)}
+  .jiao-badge.xiao{color:#b8862b;border-color:#e0c98a;background:rgba(200,160,50,.1)}
+  .jiao-badge.yin{color:#7a5b8c;border-color:#c3aed6;background:rgba(120,90,140,.08)}
+  .jiao-badge .yinyang{font-size:18px;line-height:1}
+  .result-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:1px dashed var(--line);padding-bottom:18px}
+  .eyebrow{font-size:12px;color:var(--muted);letter-spacing:2px}
+  .result-head h2{font-size:26px;margin:7px 0 12px}
+  .poem{font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;line-height:1.9;color:var(--ink-2);margin:0}
+  .stamp{
+    flex:0 0 auto;width:66px;height:66px;border:3px double var(--red);border-radius:8px;
+    display:grid;place-items:center;color:var(--red);transform:rotate(7deg);
+    font-family:"Songti SC",serif;font-size:22px;letter-spacing:2px;background:rgba(178,58,46,.04);
+  }
+  .stamp.mid{color:var(--gold);border-color:var(--gold);background:rgba(195,154,46,.05)}
+  .stamp.low{color:var(--muted);border-color:var(--muted);background:rgba(139,128,114,.05)}
+  .score{margin:20px 0 8px}
+  .score-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .score-top b{color:var(--ink);font-size:16px}
+  .track{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .8s cubic-bezier(.2,.8,.3,1)}
+  .breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .breakdown div{background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .breakdown small{display:block;font-size:11px;color:var(--muted)}
+  .breakdown .mini-track{height:5px;background:var(--track);border-radius:99px;margin-top:7px;overflow:hidden}
+  .breakdown .mini-fill{height:100%;border-radius:99px;background:var(--gold)}
+  .breakdown b{display:block;font-size:12px;color:var(--ink-2);margin-top:5px}
+  .verdict{font-family:"Songti SC",serif;font-size:19px;color:var(--red);margin:18px 0 8px}
+  .analysis{font-size:14px;line-height:2;color:var(--ink-2)}
+  .section-title{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:22px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--chip-bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink-2)}
+  .chip.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--red)}
+  .advice{list-style:none;padding:0;margin:0;counter-reset:a}
+  .advice li{position:relative;padding:9px 0 9px 34px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.7;color:var(--ink-2)}
+  .advice li::before{
+    counter-increment:a;content:counter(a);position:absolute;left:0;top:9px;
+    width:22px;height:22px;border-radius:50%;background:var(--gold-bg);color:var(--gold);
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+  }
+  .lucky{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .lucky div{background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:11px 6px;text-align:center}
+  .lucky small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+  .lucky b{font-size:14px;color:var(--ink-2)}
+  .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .ghost{
+    flex:1;min-width:100px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px;
+    cursor:pointer;color:var(--ink-2);font-size:13px;transition:.2s;
+  }
+  .ghost:hover{border-color:var(--red);color:var(--red)}
+  .ghost.fav-on{color:var(--gold);border-color:var(--gold);background:var(--gold-bg)}
+  /* 统计面板 */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat-box{background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center}
+  .stat-box b{display:block;font-size:24px;color:var(--red);font-family:"Songti SC",serif;line-height:1.2}
+  .stat-box small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+  .spark-wrap{margin-top:18px;background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .spark-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .spark-head b{color:var(--ink-2)}
+  .spark-svg{width:100%;height:80px;display:block}
+  .dist{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+  .dist-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .dist-row .name{width:40px;color:var(--muted);flex:0 0 auto}
+  .dist-row .bar-wrap{flex:1;height:8px;background:var(--track);border-radius:99px;overflow:hidden}
+  .dist-row .bar-in{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .6s}
+  .dist-row .val{width:20px;text-align:right;color:var(--ink-2);flex:0 0 auto}
+  .empty-stat{color:var(--muted);font-size:13px;text-align:center;padding:24px 0}
+  /* 历史记录 */
+  .history-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .history-head h2{margin:0}
+  .history-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .link-btn{border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .link-btn:hover{color:var(--red);background:var(--warn-bg)}
+  .link-btn.active{color:var(--red);font-weight:700}
+  .search-box{
+    width:100%;margin-top:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);color:var(--ink);font-size:13px;outline:none;
+  }
+  .search-box:focus{border-color:var(--gold)}
+  .history-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px}
+  .history-item{
+    display:flex;justify-content:space-between;gap:12px;align-items:center;
+    border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;
+    background:var(--surface);transition:.2s;
+  }
+  .history-item:hover{border-color:var(--gold);background:var(--paper-2)}
+  .history-item .q{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .history-item .meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .history-item .right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .history-item .s{font-size:13px;color:var(--red);font-weight:700}
+  .star-btn{border:none;background:none;font-size:17px;cursor:pointer;color:var(--line);padding:2px;transition:.2s}
+  .star-btn:hover{transform:scale(1.2)}
+  .star-btn.on{color:var(--gold)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}
+  footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;margin-top:30px}
+  details{margin-top:16px;font-size:12px;text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
+  details summary{cursor:pointer}
+  details p{margin:8px 0 0;line-height:1.8}
+  .toast{
+    position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:999px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:var(--shadow-strong);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* ========== 隐藏界面 · 暖阳塔罗 ========== */
+  .secret-overlay{
+    position:fixed;inset:0;z-index:1000;display:none;
+    background:#f7efe0;color:#4a3b2c;overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .secret-overlay.open{display:block;animation:secretIn .9s cubic-bezier(.2,.7,.3,1)}
+  @keyframes secretIn{
+    0%{opacity:0;transform:scale(1.04)}
+    60%{opacity:1}
+    100%{opacity:1;transform:scale(1)}
+  }
+  .secret-bg{
+    position:absolute;inset:0;
+    background:url("scene.png") center 46%/cover no-repeat;
+    filter:brightness(1.02) saturate(1.02);
+  }
+  .secret-overlay.open .secret-bg{animation:sceneReveal 1.4s cubic-bezier(.2,.7,.3,1)}
+  @keyframes sceneReveal{
+    0%{transform:scale(1.14);filter:brightness(1.35) saturate(.6) blur(6px)}
+    55%{filter:brightness(1.12) saturate(.9) blur(1px)}
+    100%{transform:scale(1);filter:brightness(1.02) saturate(1.02) blur(0)}
+  }
+  /* 过渡光晕：一道暖光从中心扩散扫过 */
+  .secret-wipe{
+    position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;
+    background:
+      radial-gradient(circle at 50% 48%,rgba(255,250,228,.95) 0%,rgba(255,240,200,.7) 22%,rgba(232,206,150,.25) 42%,transparent 68%);
+  }
+  .secret-overlay.open .secret-wipe{animation:wipeSweep 1.25s cubic-bezier(.3,.6,.4,1)}
+  @keyframes wipeSweep{
+    0%{opacity:0;transform:scale(.15)}
+    35%{opacity:.95}
+    100%{opacity:0;transform:scale(2.4)}
+  }
+  /* 过渡时内容依次渐入 */
+  .secret-overlay.open .secret-title{animation:contentRise .9s .35s both}
+  .secret-overlay.open .seer-speech{animation:bubbleIn .7s .55s both}
+  .secret-overlay.open .tarot-row{animation:panelInUp .9s .6s both}
+  .secret-overlay.open .secret-chat-panel{animation:panelInUp .9s .75s both}
+  @keyframes contentRise{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+  @keyframes panelInUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes bubbleIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes speechIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .secret-bg::after{
+    content:"";position:absolute;right:0;bottom:0;width:230px;height:100px;
+    background:radial-gradient(ellipse at 100% 100%,rgba(250,244,230,.98),rgba(250,244,230,.7) 45%,transparent 80%);
+  }
+  .secret-stars{
+    position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 78% 16%,rgba(255,235,180,.9),transparent),
+      radial-gradient(2px 2px at 62% 30%,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 30% 44%,rgba(255,220,160,.9),transparent),
+      radial-gradient(1.5px 1.5px at 88% 48%,rgba(255,255,255,.9),transparent),radial-gradient(2px 2px at 22% 62%,rgba(255,240,200,.9),transparent),
+      radial-gradient(1.5px 1.5px at 70% 68%,rgba(255,255,255,.9),transparent),radial-gradient(1.5px 1.5px at 46% 14%,rgba(255,255,255,.9),transparent);
+    background-size:100% 100%;animation:twinkle 5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{from{opacity:.25}to{opacity:.6}}
+  .secret-vignette{
+    position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:linear-gradient(to top,rgba(247,239,224,.78),transparent 32%),
+               radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(247,239,224,.4) 100%);
+  }
+  .secret-mist{
+    position:absolute;inset:0;pointer-events:none;opacity:.3;
+    background:radial-gradient(circle at 20% 70%,rgba(255,224,170,.35),transparent 42%),
+               radial-gradient(circle at 82% 60%,rgba(255,244,214,.3),transparent 44%);
+    animation:mistFloat 9s ease-in-out infinite alternate;
+  }
+  @keyframes mistFloat{from{transform:translateY(0) scale(1)}to{transform:translateY(-18px) scale(1.05)}}
+  .secret-close{
+    position:absolute;top:22px;right:26px;z-index:5;
+    width:42px;height:42px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(176,141,87,.5);background:rgba(255,252,244,.8);
+    color:#a67c3d;font-size:22px;line-height:1;transition:.25s;
+  }
+  .secret-close:hover{background:rgba(176,141,87,.2);transform:rotate(90deg)}
+  .secret-title{
+    position:absolute;top:26px;left:0;right:0;z-index:4;text-align:center;
+    font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:8px;
+    font-size:clamp(18px,3vw,30px);color:#8a6a3d;
+    text-shadow:0 1px 2px rgba(255,255,255,.85);
+  }
+  .secret-title small{display:block;letter-spacing:4px;font-size:11px;color:#a08c6d;margin-top:8px;font-family:sans-serif}
+  /* 右侧交互列：塔罗牌占上半大空间，提问框收在下方 */
+  .secret-right-rail{
+    position:absolute;right:clamp(14px,2.2vw,34px);top:82px;bottom:34px;z-index:5;
+    width:min(920px,64vw);display:flex;flex-direction:column;align-items:stretch;
+    pointer-events:none;
+  }
+  .secret-right-rail>*{pointer-events:auto}
+  .seer-speech{
+    position:absolute;left:5%;top:54%;z-index:6;
+    width:min(390px,34vw);min-height:56px;
+    background:linear-gradient(135deg,rgba(255,253,247,.96),rgba(252,246,232,.93));
+    border:1px solid rgba(176,141,87,.5);border-radius:16px;
+    padding:14px 20px;box-shadow:0 10px 36px rgba(120,92,50,.25),inset 0 0 24px rgba(255,235,190,.35);
+    font-size:14px;line-height:1.8;color:#5a4833;backdrop-filter:blur(6px);
+  }
+  /* 对话气泡尖角：指向占卜师 */
+  .seer-speech::after{
+    content:"";position:absolute;left:-13px;top:38px;
+    width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;
+    border-right:14px solid rgba(255,252,244,.96);
+    filter:drop-shadow(-2px 1px 1px rgba(176,141,87,.35));
+  }
+  .seer-speech::before{
+    content:"✦ 占卜师 · 摩根娜";display:block;
+    font-family:"Songti SC",serif;font-size:12px;letter-spacing:2px;
+    color:#a67c3d;margin-bottom:8px;
+  }
+  .seer-speech .cursor{display:inline-block;width:8px;height:15px;background:#a67c3d;vertical-align:middle;animation:blink .7s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .tarot-row{display:flex;gap:clamp(12px,1.8vw,26px);justify-content:center;align-items:center;flex:1;min-height:0;margin-bottom:12px;perspective:1400px;width:100%}
+  .tarot-card{
+    width:clamp(190px,17.5vw,268px);aspect-ratio:2/3.15;cursor:pointer;position:relative;flex:0 0 auto;
+    transition:transform .3s,filter .3s;filter:drop-shadow(0 16px 26px rgba(90,65,30,.4));
+  }
+  .tarot-card:hover:not(.drawn){transform:translateY(-12px) rotate(0)!important;filter:drop-shadow(0 18px 30px rgba(200,167,105,.55))}
+  .tarot-card .inner{
+    position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .85s cubic-bezier(.2,.8,.25,1);
+  }
+  .tarot-card.flipped .inner{transform:rotateY(180deg)}
+  .card-face,.card-back{
+    position:absolute;inset:0;border-radius:11px;backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .card-back{
+    background:
+      radial-gradient(circle at 50% 50%,rgba(255,248,224,.95) 0%,rgba(246,232,198,.9) 34%,transparent 62%),
+      repeating-conic-gradient(from 0deg at 50% 50%,#e9d5a6 0deg 15deg,#f6ead0 15deg 30deg),
+      linear-gradient(160deg,#f6ead0,#e2cda0);
+    border:2px solid #b08d4f;
+    box-shadow:
+      inset 0 0 0 3px rgba(255,250,232,.7),
+      inset 0 0 0 6px rgba(176,141,79,.55),
+      inset 0 0 0 9px rgba(255,250,232,.5),
+      inset 0 0 26px rgba(160,120,55,.35);
+  }
+  .card-back::before{
+    content:"✦";font-size:clamp(46px,7vw,74px);line-height:1;color:#a67c3d;
+    text-shadow:0 0 16px rgba(200,167,105,.75),0 2px 2px rgba(255,255,255,.7);
+    position:relative;z-index:2;
+  }
+  .card-back::after{
+    content:"✧  T A R O T  ✧";position:absolute;bottom:18px;left:0;right:0;
+    letter-spacing:3px;font-size:11px;color:#8a6a3d;text-align:center;z-index:2;
+  }
+  .card-back .gem{
+    position:absolute;top:50%;left:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);
+    border:1px solid rgba(176,141,79,.5);border-radius:8px;
+    box-shadow:inset 0 0 0 1px rgba(255,250,232,.6),0 0 20px rgba(200,167,105,.3);
+  }
+  .card-face{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg,#fbf4e2,#e8d7ae);
+    border:2px solid #b08d4f;color:#3a2a14;padding:0;overflow:hidden;
+    box-shadow:inset 0 0 0 3px rgba(255,250,232,.75),inset 0 0 0 6px rgba(176,141,79,.4);
+  }
+  /* 图片 + 华丽金框 + 四角装饰 */
+  .card-face .card-frame{
+    position:absolute;left:8px;right:8px;top:8px;bottom:68px;
+    border:2px solid rgba(138,106,61,.75);border-radius:4px;overflow:hidden;
+    box-shadow:0 0 0 3px rgba(255,250,232,.65),inset 0 0 14px rgba(90,65,30,.3);
+    background:#efe0bd;
+  }
+  .card-face .card-art{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .4s ease;
+  }
+  .card-face .card-art.rev{transform:rotate(180deg)}
+  .card-face .corner{
+    position:absolute;width:13px;height:13px;z-index:3;pointer-events:none;
+    border-color:#a67c3d;border-style:solid;
+  }
+  .card-face .corner.tl{top:10px;left:10px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
+  .card-face .corner.tr{top:10px;right:10px;border-width:2px 2px 0 0;border-radius:0 4px 0 0}
+  .card-face .corner.bl{bottom:70px;left:10px;border-width:0 0 2px 2px;border-radius:0 0 0 4px}
+  .card-face .corner.br{bottom:70px;right:10px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}
+  .card-face .card-caption{
+    position:absolute;left:0;right:0;bottom:0;height:64px;z-index:2;gap:3px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:linear-gradient(180deg,rgba(240,225,192,.9),rgba(226,205,160,.98));
+    border-top:1px solid rgba(138,106,61,.55);
+  }
+  .card-face .numeral{
+    font-family:"Songti SC",serif;font-size:11px;letter-spacing:2px;color:#9a7942;line-height:1;
+  }
+  .card-face .cn{
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(15px,1.8vw,21px);
+    font-weight:700;color:#4a3316;letter-spacing:2px;line-height:1.1;
+  }
+  .card-face .ori{
+    font-size:10px;padding:2px 10px;border-radius:99px;
+    background:#7a5d2a;color:#fff5dc;letter-spacing:2px;line-height:1.4;
+  }
+  .card-face .ori.rev{background:#8a4056;color:#ffe6ee}
+  .tarot-card.drawn{cursor:default}
+  .secret-chat-panel{
+    position:relative;width:min(560px,100%);align-self:center;display:flex;flex-direction:column;
+    flex:0 0 auto;height:min(38vh,320px);min-height:0;
+    background:rgba(255,252,244,.92);border:1px solid rgba(176,141,87,.45);
+    border-radius:18px;backdrop-filter:blur(12px);
+    box-shadow:0 14px 52px rgba(120,92,50,.26),inset 0 0 30px rgba(255,235,190,.2);
+    overflow:hidden;
+  }
+  .chat-panel-head{
+    padding:16px 20px;border-bottom:1px solid rgba(176,141,87,.25);
+    font-family:"Songti SC",serif;font-size:16px;letter-spacing:3px;color:#8a6a3d;
+    background:linear-gradient(90deg,rgba(200,167,105,.2),transparent);
+  }
+  .chat-panel-head span{float:right;font-family:sans-serif;font-size:11px;letter-spacing:0;color:#a08c6d}
+  .secret-log{
+    flex:1;min-height:120px;height:auto;padding:16px;
+    overflow-y:auto;display:flex;flex-direction:column;gap:10px;
+    scrollbar-width:thin;scrollbar-color:rgba(176,141,87,.3) transparent;
+  }
+  .secret-chat{
+    display:flex;gap:10px;align-items:center;padding:14px 16px;
+    border-top:1px solid rgba(176,141,87,.25);background:rgba(250,242,226,.6);
+  }
+  .secret-chat input{
+    flex:1;min-width:0;background:rgba(255,255,255,.9);border:1px solid rgba(176,141,87,.35);
+    border-radius:10px;outline:none;color:#4a3b2c;font-size:14px;padding:12px 13px;
+  }
+  .secret-chat input:focus{border-color:rgba(176,141,87,.7)}
+  .secret-chat input::placeholder{color:#a2907a}
+  .secret-chat button{
+    flex:0 0 auto;border:none;border-radius:10px;cursor:pointer;
+    background:linear-gradient(135deg,#c8a769,#a67c3d);color:#fffaf0;
+    font-weight:700;font-size:14px;padding:12px 20px;letter-spacing:2px;transition:.2s;
+  }
+  .secret-chat button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+  .secret-chat button:disabled{opacity:.45;cursor:wait}
+  .secret-hint{
+    position:absolute;left:0;right:0;bottom:6px;text-align:center;z-index:4;
+    font-size:10px;color:rgba(122,100,70,.55);letter-spacing:1px;
+  }
+  .secret-log::-webkit-scrollbar{width:4px}
+  .secret-log::-webkit-scrollbar-thumb{background:rgba(176,141,87,.35);border-radius:9px}
+  .log-item{border-radius:11px;padding:11px 14px;font-size:13px;line-height:1.7;max-width:100%;animation:speechIn .4s ease}
+  .log-item.q{align-self:flex-end;background:rgba(200,167,105,.28);border:1px solid rgba(176,141,87,.35);color:#5a4833}
+  .log-item.a{align-self:flex-start;background:rgba(255,253,247,.9);border:1px solid rgba(176,141,87,.25);color:#5a4833}
+  .secret-flash{position:absolute;inset:0;z-index:6;background:radial-gradient(circle,#fff8e0,transparent 60%);opacity:0;pointer-events:none}
+  .secret-flash.go{animation:flash .6s ease}
+  @keyframes flash{0%{opacity:0}30%{opacity:.55}100%{opacity:0}}
+  @media(max-width:760px){
+    .secret-bg{background-position:38% center}
+    .secret-right-rail{
+      right:10px;left:10px;top:auto;bottom:10px;width:auto;height:auto;
+    }
+    .secret-title{display:none}
+    .seer-speech{
+      left:12px;right:12px;top:52px;width:auto;font-size:13px;
+      padding:11px 14px;min-height:48px;
+    }
+    .seer-speech::after{left:24px;top:-13px;transform:rotate(90deg)}
+    .secret-log{height:min(18vh,132px);flex:none;padding:11px}
+    .secret-chat-panel{flex:none;height:auto;width:100%}
+    .chat-panel-head{padding:9px 14px;font-size:13px}
+    .secret-chat{padding:9px 11px}
+    .secret-chat input{font-size:12px;padding:9px 10px}
+    .secret-chat button{font-size:12px;padding:9px 14px}
+    .tarot-card{width:clamp(96px,28vw,140px)}
+    .tarot-row{gap:clamp(8px,2vw,16px);margin-bottom:10px;flex:0 0 auto}
+    .card-back::before{font-size:clamp(32px,9vw,46px)}
+    .card-back::after{font-size:8px;bottom:10px}
+    .card-face .card-frame{bottom:52px;left:5px;right:5px;top:5px}
+    .card-face .card-caption{height:48px}
+    .card-face .cn{font-size:13px}
+    .card-face .numeral{font-size:9px}
+    .card-face .ori{font-size:8px;padding:1px 6px}
+    .card-face .corner.tl,.card-face .corner.tr{top:6px}
+    .card-face .corner.tl,.card-face .corner.bl{left:6px}
+    .card-face .corner.tr,.card-face .corner.br{right:6px}
+    .card-face .corner.bl,.card-face .corner.br{bottom:54px}
+  }
+  @media(max-width:640px){
+    .wrap{padding:22px 14px 48px}
+    h1{font-size:26px}
+    .card{padding:18px}
+    .modes{grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .mode{padding:10px 2px}
+    .mode small{display:none}
+    .result-head h2{font-size:21px}
+    .poem{font-size:15px}
+    .lucky{grid-template-columns:repeat(2,1fr)}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .dist{grid-template-columns:1fr}
+    .daily-level{font-size:16px}
+    .breakdown{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top-tools">
+      <button class="icon-btn" id="themeBtn" title="切换深色/浅色模式">◐</button>
+      <button class="icon-btn" id="soundBtn" title="开启/关闭音效">♪</button>
+    </div>
+    <div class="brand">
+      <div class="brand-mark">签</div>
+      <div>
+        <h1>灵签阁</h1>
+        <p class="subtitle">AI 决策占卜 · 帮你看清心里那杆秤</p>
+      </div>
+    </div>
+    <div class="badge">本地 AI 引擎 · 无需联网 · 打开即用</div>
+    <div class="daily" id="dailyCard"></div>
+  </header>
+
+  <section class="card">
+    <div class="field-top">
+      <label class="field-label" for="question">你心里在问什么事？</label>
+      <button class="random-btn" id="randomBtn">🎲 随机一问</button>
+    </div>
+    <textarea id="question" maxlength="200" placeholder="例如：下周要不要向老板提加薪？把你想做的事、顾虑写清楚，解读会更贴合。"></textarea>
+    <div class="counter" id="counter">0 / 200 字</div>
+    <div class="examples">
+      <span>试试：</span>
+      <button class="chip-btn" data-q="下周要不要向老板提加薪？有点犹豫。">要不要提加薪</button>
+      <button class="chip-btn" data-q="该不该跟认识三年的朋友一起创业？担心亏钱。">合伙创业</button>
+      <button class="chip-btn" data-q="这个周末适不适合表白？">周末表白</button>
+      <button class="chip-btn" data-q="现在入手新能源股票合适吗？怕有风险。">投资时机</button>
+    </div>
+    <div class="mood-row" id="moods">
+      <span>此刻心情：</span>
+      <button class="mood active" data-mood="犹豫">😕 犹豫</button>
+      <button class="mood" data-mood="期待">😊 期待</button>
+      <button class="mood" data-mood="焦虑">😰 焦虑</button>
+      <button class="mood" data-mood="平静">😌 平静</button>
+      <button class="mood" data-mood="坚定">💪 坚定</button>
+    </div>
+    <div class="modes" id="modes">
+      <button class="mode active" data-mode="lot">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 8h14l-2 18H10L8 8Z"/><path d="M7 7h16M12 3v5M18 3v5"/></svg>
+        <b>求签问卜</b><small>灵签一百支</small>
+      </button>
+      <button class="mode" data-mode="hex">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><circle cx="15" cy="15" r="11"/><rect x="12" y="12" width="6" height="6"/></svg>
+        <b>六爻铜钱</b><small>三钱六爻成卦</small>
+      </button>
+      <button class="mode" data-mode="jiao">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12c0 7 4 12 11 12s11-5 11-12"/><path d="M4 12h22"/></svg>
+        <b>掷筊问事</b><small>一问即得答案</small>
+      </button>
+    </div>
+    <button class="primary" id="startBtn">诚 心 起 卦</button>
+    <div class="hint" id="hint"></div>
+    <button class="easter-egg" id="easterEgg" title="嘘……这是一个隐藏的入口">✧ 悄悄话：写下「<b>我想占卜</b>」，会有一扇门为你打开 ✧</button>
+  </section>
+
+  <section class="card">
+    <div class="stage" id="stage">
+      <div>
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#d5c7ad" stroke-width="1.6"><circle cx="36" cy="36" r="30"/><path d="M36 18v36M18 36h36"/><circle cx="36" cy="36" r="12"/></svg>
+        <p class="stage-tip">写下所问之事，选择一种占问方式</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="result" hidden></section>
+
+  <section class="card" id="statsCard">
+    <h2>占卜统计</h2>
+    <div id="statsBody"></div>
+  </section>
+
+  <section class="card">
+    <div class="history-head">
+      <h2>占问记录</h2>
+      <div class="history-tools">
+        <button class="link-btn active" data-filter="all">全部</button>
+        <button class="link-btn" data-filter="fav">★ 收藏</button>
+        <button class="link-btn" id="exportBtn">导出</button>
+        <button class="link-btn" id="clearHistory">清空</button>
+      </div>
+    </div>
+    <input class="search-box" id="searchBox" type="text" placeholder="搜索问题关键词…">
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <footer>
+    占卜结果由本地规则、概率模型与语义关键字生成，仅供娱乐与自我梳理参考，不构成任何决策建议。<br>
+    真正的答案，往往在你写下问题的那一刻就已经浮现了一半。
+    <details>
+      <summary>这个"AI 引擎"是怎么工作的？</summary>
+      <p>它会从你的问题中识别领域（事业、感情、财务、学业、出行）与情绪倾向，结合签文或卦象的基础吉凶分，再叠加风险词、机会词、紧迫度与你选择的心情权重，最后用模板组合生成解读、行动建议与幸运锦囊。全过程在浏览器本地完成，不上传任何内容。所有记录、收藏与主题偏好都保存在你的浏览器里。</p>
+    </details>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ========== 隐藏界面 · 暗夜塔罗 ========== -->
+<div class="secret-overlay" id="secretOverlay" aria-hidden="true">
+  <div class="secret-bg"></div>
+  <div class="secret-stars"></div>
+  <div class="secret-wipe"></div>
+  <div class="secret-vignette"></div>
+  <div class="secret-mist"></div>
+  <div class="secret-flash" id="secretFlash"></div>
+
+  <div class="secret-title">暖 阳 · 塔 罗 之 间<small>THE SUNLIT TAROT ROOM</small></div>
+  <button class="secret-close" id="secretClose" title="离开秘境">×</button>
+
+  <div class="seer-speech" id="seerSpeech">你来啦，先坐一会儿吧 ☕ 阳光正好，别着急。把心里想问的事告诉我，我陪你一起翻开塔罗牌，慢慢看看。</div>
+
+  <div class="secret-right-rail">
+    <div class="tarot-row" id="tarotRow"></div>
+    <div class="secret-chat-panel">
+      <div class="chat-panel-head">✧ 问 卜 之 声<span>向占卜师提问</span></div>
+      <div class="secret-log" id="secretLog"></div>
+      <div class="secret-chat">
+        <input id="secretInput" type="text" maxlength="80" placeholder="输入你想问的问题…">
+        <button id="secretSend">问卜</button>
+      </div>
+    </div>
+  </div>
+  <div class="secret-hint">✧ 一杯茶的时间，慢慢聊聊你的心事 ✧</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+  function hash(s){
+    var h=2166136261;
+    for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+    return Math.abs(h>>>0);
+  }
+  function pickBy(arr,seed){ return arr[seed%arr.length]; }
+  function toast(msg){
+    var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("show"); },1800);
+  }
+
+  /* ========== 主题与音效 ========== */
+  var THEME_KEY="ai-fortune-theme", SOUND_KEY="ai-fortune-sound";
+  var theme=exhibitionStore.getItem(THEME_KEY)||"light";
+  var soundOn=exhibitionStore.getItem(SOUND_KEY)==="1";
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme",theme);
+    $("#themeBtn").classList.toggle("on",theme==="dark");
+    $("#themeBtn").textContent=theme==="dark"?"☀":"◐";
+  }
+  applyTheme();
+  $("#themeBtn").onclick=function(){ theme=theme==="dark"?"light":"dark"; exhibitionStore.setItem(THEME_KEY,theme); applyTheme(); };
+  function applySound(){
+    $("#soundBtn").classList.toggle("on",soundOn);
+    $("#soundBtn").textContent=soundOn?"♫":"♪";
+  }
+  applySound();
+  $("#soundBtn").onclick=function(){
+    soundOn=!soundOn; exhibitionStore.setItem(SOUND_KEY,soundOn?"1":"0"); applySound();
+    if(soundOn) tone(660,.12);
+  };
+  function tone(freq,dur){
+    if(!soundOn) return;
+    try{
+      var Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx=tone._ctx||(tone._ctx=new Ctx());
+      var osc=ctx.createOscillator(), g=ctx.createGain();
+      osc.type="sine"; osc.frequency.value=freq;
+      g.gain.setValueAtTime(.08,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime+dur);
+    }catch(e){}
+  }
+  function chime(){ tone(523,.15); setTimeout(function(){ tone(659,.15); },120); setTimeout(function(){ tone(784,.25); },240); }
+
+  /* ========== 灵签库 ========== */
+  var SIGNS = [
+    {level:"上上",score:92,poem:"风云际会遇良时，一举成名天下知",note:"时机成熟，宜果断行动"},
+    {level:"上上",score:90,poem:"明月当空照前程，万事顺遂福星临",note:"前路明朗，可放心推进"},
+    {level:"上",score:79,poem:"春暖花开正当时，乘风破浪会有期",note:"顺势而为，进展可期"},
+    {level:"上",score:77,poem:"宝剑锋从磨砺出，梅花香自苦寒来",note:"先苦后甜，坚持会有回报"},
+    {level:"上",score:76,poem:"贵人相助路通达，好事多磨终有成",note:"宜主动寻求支持"},
+    {level:"中",score:62,poem:"舟行江上遇微风，不进则退须用功",note:"平稳之中仍需发力"},
+    {level:"中",score:60,poem:"云开月明尚可期，且待三思而后行",note:"不加思考易生波折"},
+    {level:"中",score:59,poem:"门前喜鹊报佳音，小事可成大事情",note:"从小处着手更容易成功"},
+    {level:"中",score:58,poem:"山路弯弯尚未平，行至高处自清明",note:"过程曲折，结果尚可"},
+    {level:"中",score:57,poem:"一叶扁舟渡大江，风平浪静任翱翔",note:"按部就班即可"},
+    {level:"中下",score:44,poem:"雾里看花花不明，且待日出再启程",note:"信息不足，宜再观察"},
+    {level:"中下",score:43,poem:"好事先磨心不定，多求指导少独行",note:"避免一意孤行"},
+    {level:"中下",score:41,poem:"江河流日夜，心事久难平",note:"拖延会消耗你的信心"},
+    {level:"下",score:30,poem:"风雨交加路难行，退一步海阔天空",note:"此时不宜强进"},
+    {level:"下",score:28,poem:"镜花水月终成空，莫把虚名当实功",note:"警惕表面上的利好"},
+    {level:"下",score:26,poem:"孤舟夜渡无人问，且待明春再问津",note:"时机未到，宜守不宜攻"}
+  ];
+
+  /* ========== 六十四卦 ========== */
+  var HEX_NAMES = ("乾为天,天泽履,天火同人,天雷无妄,天风姤,天水讼,天山遁,天地否,"+
+    "泽天夬,兑为泽,泽火革,泽雷随,泽风大过,泽水困,泽山咸,泽地萃,"+
+    "火天大有,火泽睽,离为火,火雷噬嗑,火风鼎,火水未济,火山旅,火地晋,"+
+    "雷天大壮,雷泽归妹,雷火丰,震为雷,雷风恒,雷水解,雷山小过,雷地豫,"+
+    "风天小畜,风泽中孚,风火家人,风雷益,巽为风,风水涣,风山渐,风地观,"+
+    "水天需,水泽节,水火既济,水雷屯,水风井,坎为水,水山蹇,水地比,"+
+    "山天大畜,山泽损,山火贲,山雷颐,山风蛊,山水蒙,艮为山,山地剥,"+
+    "地天泰,地泽临,地火明夷,地雷复,地风升,地水师,地山谦,坤为地").split(",");
+  var TRIG_BY_BITS = [
+    {name:"坤",symbol:"☷",el:"地",fortune:5},
+    {name:"艮",symbol:"☶",el:"山",fortune:5},
+    {name:"坎",symbol:"☵",el:"水",fortune:4},
+    {name:"巽",symbol:"☴",el:"风",fortune:6},
+    {name:"震",symbol:"☳",el:"雷",fortune:6},
+    {name:"离",symbol:"☲",el:"火",fortune:7},
+    {name:"兑",symbol:"☱",el:"泽",fortune:7},
+    {name:"乾",symbol:"☰",el:"天",fortune:9}
+  ];
+  var TRIG_ORDER = ["乾","兑","离","震","巽","坎","艮","坤"];
+  var HARMONY = {"天水":4,"地天":4,"风火":3,"雷风":3,"山泽":3,"泽山":3,"水火":-4,"火水":-4,"风地":-2,"地风":-2,"天山":-2,"山水":-2};
+
+  /* ========== 语义分析词典 ========== */
+  var DOMAINS = [
+    {key:"事业",words:["工作","跳槽","老板","领导","升职","加薪","面试","创业","项目","客户","同事","辞职","职场","汇报","合作","合伙"],
+     reading:"事情的成败往往不在能力，而在时机与协作方式是否对齐。",
+     advice:["先列出可验证的最小目标，用结果代替猜测","与关键人提前沟通，确认对方真实预期","把风险写下来，并为每一步准备退路","若涉及变动，先摸清团队氛围与职责边界"]},
+    {key:"感情",words:["表白","恋爱","分手","结婚","相亲","喜欢","暧昧","复合","追求","约会","感情","对象","告白"],
+     reading:"关系里的犹豫，多半来自对结果的不确定，而不是心意本身。",
+     advice:["先确认自己真正想要的关系是什么","用一次轻松的对话试探，而非仓促表态","给彼此留出观察时间，不急于定义关系","别用想象中的对方替现实中的对方做决定"]},
+    {key:"财务",words:["投资","股票","基金","买房","借钱","花钱","买车","理财","收益","亏损","成本","价格","入手","炒"],
+     reading:"数字上的判断容易，难的是对波动的心理承受力。",
+     advice:["先做最坏情况测算，确认亏损在可承受范围","避免一次性投入全部资金，分批试行","核对信息来源，警惕高收益承诺","设定明确的止盈止损线并严格执行"]},
+    {key:"学业",words:["考试","考研","学习","论文","留学","报名","复习","录取","备考","课程","答辩"],
+     reading:"持续的投入比一时的冲刺更能决定最终结果。",
+     advice:["把大目标拆成每天可完成的小清单","优先攻克薄弱项，而不是重复已掌握的内容","寻找往届经验或导师反馈，少走弯路"]},
+    {key:"出行",words:["旅行","出差","搬家","出行","机票","行程","出发","旅游","搬","路程"],
+     reading:"行程本身不难，难的是突发状况下的应变。",
+     advice:["提前查看天气与交通，预留缓冲时间","重要事项准备一个备选方案","旅途中保持沟通，让家人知晓行程"]},
+    {key:"综合",words:[],
+     reading:"你纠结的不是能不能做，而是做了之后能否接受那个结果。",
+     advice:["先明确你最在意的结果是什么","用三天时间观察，再做最终决定","把决定写成两列：得与失，逐条核对","问问自己：一年后回头看，会不会后悔没试"]}
+  ];
+  var RISK_WORDS = ["风险","亏","损失","失败","后悔","害怕","担心","犹豫","纠结","被骗","压力","代价","不稳"];
+  var OPP_WORDS = ["机会","突破","改变","挑战","梦想","增长","收入","转机","前景","值得"];
+  var URGENT_WORDS = ["今天","明天","马上","立刻","紧急","尽快","这周","下周"];
+  var MOOD_WEIGHT = {"犹豫":-3,"期待":4,"焦虑":-6,"平静":1,"坚定":5};
+  var TIERS = [
+    {min:78,short:"大吉",cls:"",label:"大吉 · 放手去做",closes:["时机偏佳，可先小步试水，再逐步加码。","当下具备推进的条件，别让犹豫消耗掉窗口期。","顺势而为，但承诺过的事情记得兑现。"]},
+    {min:60,short:"小吉",cls:"",label:"小吉 · 谋定后动",closes:["方向可行，关键在于执行节奏而非再想一遍。","总体向好，把细节补齐之后再行动会更稳。","可以推进，但记得给自己留一条退路。"]},
+    {min:42,short:"平",cls:"mid",label:"平 · 谨慎观望",closes:["建议再收集一轮信息，避免凭冲动做决定。","当前信号中性，先小范围验证再扩大投入。","不必急着表态，让事实再多走一步。"]},
+    {min:0,short:"缓",cls:"low",label:"不吉 · 暂缓为宜",closes:["当前阻力偏大，把精力放在准备而非推进上。","此时强求容易事倍功半，不妨先退半步。","建议搁置一阵，等条件更清晰时再重新审视。"]}
+  ];
+
+  function analyzeQuestion(q){
+    var scored = DOMAINS.map(function(d){
+      var n = 0;
+      d.words.forEach(function(w){ if(q.indexOf(w)>=0) n++; });
+      return {d:d,n:n};
+    }).sort(function(a,b){ return b.n-a.n; });
+    var domain = scored[0].n>0 ? scored[0].d : DOMAINS[DOMAINS.length-1];
+    var found = domain.words.filter(function(w){ return q.indexOf(w)>=0; }).slice(0,3);
+    var risks = RISK_WORDS.filter(function(w){ return q.indexOf(w)>=0; });
+    var opps = OPP_WORDS.filter(function(w){ return q.indexOf(w)>=0; });
+    var urgent = URGENT_WORDS.some(function(w){ return q.indexOf(w)>=0; });
+    var m = q.match(/(?:要不要|该不该|适不适合|能不能|是否|考虑|打算|入手)([^?？。，,]{1,18})/);
+    var subject = (m && m[1] && m[1].trim()) ? m[1].trim() : q.replace(/[?？。，,！!\s]/g," ").trim().slice(0,14);
+    if(!subject) subject = "这件事";
+    return {domain:domain,found:found,risks:risks,opps:opps,urgent:urgent,subject:subject};
+  }
+
+  function interpret(question, raw){
+    var a = analyzeQuestion(question);
+    var seed = hash(question + raw.sourceText + raw.base + mood);
+    var jitter = (seed % 7) - 3;
+    var moodW = MOOD_WEIGHT[mood]||0;
+    var score = clamp(raw.base - Math.min(14,a.risks.length*5) + Math.min(10,a.opps.length*4) - (a.urgent?5:0) + moodW + jitter, 12, 97);
+    var tier = TIERS.filter(function(t){ return score>=t.min; })[0];
+    var opens = [
+      raw.sourceText+"传来的信号是："+raw.baseNote,
+      "依据"+raw.sourceText+"的意象，"+raw.baseNote+"。",
+      raw.sourceText+"落在这一象，核心提示是「"+raw.baseNote+"」。"
+    ];
+    var mids = [
+      "回到你问的「"+a.subject+"」，"+a.domain.reading,
+      "就「"+a.subject+"」这件事来说，"+a.domain.reading,
+      "把问题聚焦到「"+a.subject+"」上，"+a.domain.reading
+    ];
+    var moodTail = {
+      "犹豫":"你带着犹豫来问，说明心里其实已有倾向，只是还差一个确认。",
+      "期待":"这份期待是很好的燃料，但别让它遮住需要核对的细节。",
+      "焦虑":"焦虑会放大风险，先深呼吸，把能控制的部分列出来。",
+      "平静":"心境平稳时做的判断往往更准，相信这份清醒。",
+      "坚定":"心意已定时，剩下的就是挑一个稳妥的起点。",
+    }[mood];
+    var analysis = pickBy(opens,seed) + "。" + pickBy(mids,Math.floor(seed/3)) + pickBy(tier.closes,Math.floor(seed/7)) + moodTail;
+    var advicePool = a.domain.advice.concat([tier.closes[seed%tier.closes.length]]);
+    var advice = [];
+    var start = seed % advicePool.length;
+    for(var i=0;i<3;i++){ advice.push(advicePool[(start+i)%advicePool.length]); }
+    var colors = ["朱红","月白","墨青","鎏金","竹绿","藕粉"];
+    var numbers = [2,3,5,6,8,9];
+    var dirs = ["东","南","西","北","东南"];
+    var times = ["辰时","午时","申时","酉时","亥时"];
+    var timing = clamp(60+moodW*3+((seed>>3)%25),20,95);
+    var readiness = clamp(55 + a.opps.length*8 - a.risks.length*6 + ((seed>>5)%20),15,95);
+    return {
+      id:Date.now()+"-"+Math.floor(Math.random()*10000),
+      time:new Date().toLocaleString("zh-CN",{hour12:false}),
+      question:question, mode:raw.mode, modeName:raw.modeName, mood:mood,
+      sourceText:raw.sourceText, poem:raw.poem, detail:raw.detail,
+      score:score, tier:Object.assign({},tier), analysis:analysis,
+      domain:a.domain.key, subject:a.subject,
+      found:a.found, risks:a.risks, opps:a.opps,
+      advice:advice,
+      breakdown:{timing:timing, readiness:readiness, sentiment:clamp(50+moodW*5+((seed>>7)%20),15,95)},
+      lucky:{color:pickBy(colors,seed+1),number:pickBy(numbers,seed+2),dir:pickBy(dirs,seed+3),time:pickBy(times,seed+4)}
+    };
+  }
+
+  /* ========== 三种占问动画 ========== */
+  var tubeSVG = '<svg width="128" height="158" viewBox="0 0 128 158">'+
+    '<defs>'+
+      '<linearGradient id="tubeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2c581"/><stop stop-color="#c8a86a" offset=".55"/><stop offset="1" stop-color="#a07a38"/></linearGradient>'+
+      '<linearGradient id="stickG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe0bd"/></linearGradient>'+
+    '</defs>'+
+    '<g class="sticks">'+
+      '<rect x="40" y="10" width="8" height="56" rx="2" fill="url(#stickG)" stroke="#c9ab72" stroke-width="1"/>'+
+      '<rect x="52" y="4" width="8" height="62" rx="2" fill="#fff8e8" stroke="#c9ab72" stroke-width="1"/>'+
+      '<rect x="64" y="12" width="8" height="54" rx="2" fill="url(#stickG)" stroke="#c9ab72" stroke-width="1"/>'+
+      '<rect x="76" y="8" width="8" height="58" rx="2" fill="#fff8e8" stroke="#c9ab72" stroke-width="1"/>'+
+      '<rect x="46" y="20" width="8" height="50" rx="2" fill="#fdeec9" stroke="#c9ab72" stroke-width="1"/>'+
+      '<rect x="70" y="22" width="8" height="48" rx="2" fill="#f7e9c6" stroke="#c9ab3a" stroke-width="1"/>'+
+      '<text x="68" y="44" text-anchor="middle" fill="#b23a2e" font-size="12" font-family="serif">签</text>'+
+    '</g>'+
+    '<rect x="36" y="54" width="56" height="96" rx="9" fill="#c8a86a" stroke="#8a6b32" stroke-width="3"/>'+
+    '<rect x="28" y="44" width="72" height="18" rx="6" fill="#b08b45" stroke="#7a5d2a" stroke-width="3"/>'+
+    '<line x1="46" y1="58" x2="46" y2="142" stroke="#a8833f" stroke-width="2"/>'+
+    '<line x1="82" y1="58" x2="82" y2="142" stroke="#a8833f" stroke-width="2"/>'+
+    '<text x="64" y="108" text-anchor="middle" fill="#7a5d2a" font-size="22" font-family="serif" opacity=".7">灵</text>'+
+    '</svg>';
+
+  function animateLot(){
+    $("#stage").innerHTML = '<div><div class="tube">'+tubeSVG+'</div><p class="stage-tip">签筒摇动中，静心默念所问之事…</p></div>';
+    tone(220,.06);
+    return sleep(1550).then(function(){
+      var num = 1 + Math.floor(Math.random()*100);
+      var sign = SIGNS[(num-1)%SIGNS.length];
+      $("#stage").innerHTML = '<div class="draw-reveal"><div class="slip"><div class="num">'+num+'</div><div class="txt">第 '+num+' 签 · '+sign.level+'</div></div><p class="stage-tip">灵签已出，正在解读…</p></div>';
+      chime();
+      return sleep(650).then(function(){
+        return {mode:"lot",modeName:"求签问卜",base:sign.score,sourceText:"第"+num+"签（"+sign.level+"）",
+          baseNote:sign.note,poem:sign.poem,detail:"灵签 · "+sign.level};
+      });
+    });
+  }
+
+  function tossCoin(){ return Math.random()<0.5 ? 3 : 2; }
+  function yaoLine(line){
+    if(line.sum===7) return {bars:"full",label:"少阳"};
+    if(line.sum===9) return {bars:"full",label:"<em>老阳（动）</em>"};
+    if(line.sum===8) return {bars:"half",label:"少阴"};
+    return {bars:"half",label:"<em>老阴（动）</em>"};
+  }
+  function animateHex(){
+    $("#stage").innerHTML = '<div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div></div>'+
+      '<p class="stage-tip">铜钱起卦中，共掷六次…</p><div class="hex-lines" id="hexLines"></div></div>';
+    var lines = [];
+    function step(i){
+      if(i===6){
+        return sleep(400).then(function(){
+          var lowerBits = [lines[0],lines[1],lines[2]].map(function(l){ return l.yang?1:0; });
+          var upperBits = [lines[3],lines[4],lines[5]].map(function(l){ return l.yang?1:0; });
+          var lower = TRIG_BY_BITS[lowerBits[0]*4+lowerBits[1]*2+lowerBits[2]];
+          var upper = TRIG_BY_BITS[upperBits[0]*4+upperBits[1]*2+upperBits[2]];
+          var name = HEX_NAMES[TRIG_ORDER.indexOf(upper.name)*8+TRIG_ORDER.indexOf(lower.name)];
+          var moving = lines.filter(function(l){ return l.moving; }).length;
+          var base = 36 + Math.round((upper.fortune+lower.fortune)*2.2) + moving*2 + (HARMONY[upper.name+lower.name]||0);
+          var note = moving>2 ? "变爻较多，事情仍处于变化之中" : (moving>0 ? "有关键细节将发生变化" : "局势相对稳定，按现状推演即可");
+          var poem = "上卦"+upper.symbol+upper.name+"（"+upper.el+"），下卦"+lower.symbol+lower.name+"（"+lower.el+"）。"+name+"之象，"+note+"。";
+          $("#stage .stage-tip").textContent = name+" · 卦象已成";
+          chime();
+          return {mode:"hex",modeName:"六爻铜钱",base:clamp(base,20,95),sourceText:name+"卦",
+            baseNote:note,poem:poem,detail:"本卦 · "+name+(moving?"（"+moving+"个动爻）":"")};
+        });
+      }
+      var coins = [tossCoin(),tossCoin(),tossCoin()];
+      var sum = coins[0]+coins[1]+coins[2];
+      var line = {sum:sum,yang:(sum===7||sum===9),moving:(sum===6||sum===9)};
+      lines.push(line);
+      var coinEls = $$(".coin");
+      coinEls.forEach(function(c){ c.textContent=""; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); });
+      tone(180+i*20,.05);
+      return sleep(500).then(function(){
+        coinEls.forEach(function(c,idx){
+          c.classList.remove("flip");
+          var isYang = coins[idx]===3;
+          c.classList.toggle("yang",isYang); c.classList.toggle("yin",!isYang);
+          c.innerHTML = "<span>"+(isYang?"阳":"阴")+"</span>";
+        });
+        var y = yaoLine(line);
+        var barHTML = y.bars==="full" ? '<span class="bar full"></span>' : '<span class="bar half"></span><span class="bar half"></span>';
+        $("#hexLines").insertAdjacentHTML("beforeend",'<div class="yao"><span class="bars">'+barHTML+'</span><span class="yao-label">第'+(i+1)+'爻 · '+y.label+'</span></div>');
+        return sleep(220).then(function(){ return step(i+1); });
+      });
+    }
+    return step(0);
+  }
+
+  function cupHTML(face){
+    var target = face ? "yang-target" : "yin-target";
+    return '<div class="cup '+target+'">'+
+      '<div class="cup-shadow"></div>'+
+      '<div class="cup-tosser"><div class="cup-flipper">'+
+      '<div class="cup-face cup-yang"><div class="cup-sigil">☀</div><div class="cup-name">阳</div><div class="cup-en">YANG</div></div>'+
+      '<div class="cup-face cup-yin"><div class="cup-sigil">☾</div><div class="cup-name">阴</div><div class="cup-en">YIN</div></div>'+
+      '</div></div></div>';
+  }
+  function animateJiao(){
+    // 结果在抛掷前定好：动画终态直接落在对应面，落地即结果，无二次翻转
+    var a = Math.random()<0.5?0:1, b = Math.random()<0.5?0:1;
+    var sum = a+b;
+    var result = sum===1 ? {name:"圣筊",cls:"sheng",yy:"☯",base:82,note:"一阴一阳，神明允诺，此事可为",poem:"一俯一仰圣筊成，心中所问已有应。"}
+      : (sum===2 ? {name:"笑筊",cls:"xiao",yy:"☀",base:52,note:"两阳为笑筊，意思未明，宜再斟酌",poem:"双阳笑筊意未决，问题还得再想一遍。"}
+                 : {name:"阴筊",cls:"yin",yy:"☾",base:26,note:"两阴为阴筊，此事不宜强求",poem:"双阴沉沉阴筊现，此路当下并不通畅。"});
+    $("#stage").innerHTML = '<div class="jiao-scene"><div class="cups">'+cupHTML(a)+cupHTML(b)+'</div>'+
+      '<p class="stage-tip">筊杯轻轻掷出，静待阴阳落定…</p><div id="jiaoBadgeSlot"></div></div>';
+    var cups = $$(".cup");
+    cups.forEach(function(c){ c.classList.add("flip"); });
+    tone(240,.08);
+    return sleep(1700).then(function(){
+      $("#jiaoBadgeSlot").innerHTML = '<span class="jiao-badge '+result.cls+'"><span class="yinyang">'+result.yy+'</span>'+result.name+'</span>';
+      $("#stage .stage-tip").textContent = result.note;
+      chime();
+      return sleep(200).then(function(){
+        return {mode:"jiao",modeName:"掷筊问事",base:result.base,sourceText:result.name+"（"+(a?"阳":"阴")+(b?"阳":"阴")+"）",
+          baseNote:result.note,poem:result.poem,detail:"筊象 · "+result.name};
+      });
+    });
+  }
+
+  /* ========== 结果渲染 ========== */
+  function isFav(id){ return loadFavs().indexOf(id)>=0; }
+  function renderResult(r){
+    var chips = "";
+    if(r.found.length) chips += '<span class="chip">领域：'+esc(r.domain)+'</span>';
+    r.found.forEach(function(w){ chips += '<span class="chip">关键词：'+esc(w)+'</span>'; });
+    r.risks.forEach(function(w){ chips += '<span class="chip warn">顾虑：'+esc(w)+'</span>'; });
+    r.opps.forEach(function(w){ chips += '<span class="chip">机会：'+esc(w)+'</span>'; });
+    chips += '<span class="chip">心情：'+esc(r.mood||"未选")+'</span>';
+    if(chips.indexOf("领域")<0) chips = '<span class="chip">领域：'+esc(r.domain)+'</span>'+chips;
+    var advice = r.advice.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("");
+    var bd = r.breakdown||{timing:60,readiness:60,sentiment:60};
+    var fav = isFav(r.id);
+    $("#result").innerHTML =
+      '<div class="result-head"><div><div class="eyebrow">占问结果 · '+esc(r.modeName)+' · '+esc(r.time)+'</div>'+
+      '<h2>'+esc(r.sourceText)+'</h2><p class="poem">'+esc(r.poem)+'</p></div>'+
+      '<div class="stamp '+r.tier.cls+'">'+esc(r.tier.short)+'</div></div>'+
+      '<div class="score"><div class="score-top"><span>AI 决策指数</span><b>'+r.score+' / 100</b></div>'+
+      '<div class="track"><div class="fill" style="width:'+r.score+'%"></div></div>'+
+      '<div class="breakdown">'+
+        '<div><small>时机指数</small><div class="mini-track"><div class="mini-fill" style="width:'+bd.timing+'%"></div></div><b>'+bd.timing+'</b></div>'+
+        '<div><small>准备度</small><div class="mini-track"><div class="mini-fill" style="width:'+bd.readiness+'%"></div></div><b>'+bd.readiness+'</b></div>'+
+        '<div><small>心境分</small><div class="mini-track"><div class="mini-fill" style="width:'+bd.sentiment+'%"></div></div><b>'+bd.sentiment+'</b></div>'+
+      '</div></div>'+
+      '<div class="verdict">'+esc(r.tier.label)+'</div>'+
+      '<p class="analysis">'+esc(r.analysis)+'</p>'+
+      '<div class="section-title">识别到的关键信息</div><div class="chips">'+chips+'</div>'+
+      '<div class="section-title">给你的三条行动建议</div><ol class="advice">'+advice+'</ol>'+
+      '<div class="section-title">今日幸运锦囊</div><div class="lucky">'+
+        '<div><small>幸运色</small><b>'+esc(r.lucky.color)+'</b></div>'+
+        '<div><small>幸运数</small><b>'+r.lucky.number+'</b></div>'+
+        '<div><small>有利方位</small><b>'+esc(r.lucky.dir)+'</b></div>'+
+        '<div><small>吉时</small><b>'+esc(r.lucky.time)+'</b></div></div>'+
+      '<div class="actions"><button class="ghost" id="againBtn">↻ 再问一次</button>'+
+      '<button class="ghost '+(fav?'fav-on':'')+'" id="favBtn">'+(fav?'★ 已收藏':'☆ 收藏')+'</button>'+
+      '<button class="ghost" id="copyBtn">复制解读</button></div>';
+    $("#result").hidden = false;
+    $("#againBtn").onclick = function(){ run(); };
+    $("#favBtn").onclick = function(){
+      var nowFav = toggleFav(r.id);
+      this.textContent = nowFav?"★ 已收藏":"☆ 收藏";
+      this.classList.toggle("fav-on",nowFav);
+      toast(nowFav?"已加入收藏":"已取消收藏");
+      renderHistory(); renderStats();
+    };
+    $("#copyBtn").onclick = function(){
+      var text = "【"+r.sourceText+"】"+r.tier.label+"（决策指数 "+r.score+"）\n"+
+        "所问："+r.question+"\n"+r.poem+"\n"+r.analysis+"\n建议：\n"+r.advice.map(function(x,i){return (i+1)+". "+x;}).join("\n")+
+        "\n lucky：幸运色 "+r.lucky.color+" · 幸运数 "+r.lucky.number+" · 方位 "+r.lucky.dir;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ $("#copyBtn").textContent="已复制"; toast("解读已复制"); },function(){ fallbackCopy(text); });
+      }else{ fallbackCopy(text); }
+    };
+    $("#result").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); $("#copyBtn").textContent="已复制"; toast("解读已复制"); }catch(e){ $("#copyBtn").textContent="复制失败"; }
+    document.body.removeChild(ta);
+  }
+
+  /* ========== 历史记录 / 收藏 ========== */
+  var KEY = "ai-fortune-history-v1", FAV_KEY = "ai-fortune-favs-v1";
+  function loadHistory(){ try{ return JSON.parse(exhibitionStore.getItem(KEY)||"[]"); }catch(e){ return []; } }
+  function saveHistory(list){ try{ exhibitionStore.setItem(KEY,JSON.stringify(list.slice(0,60))); }catch(e){} }
+  function loadFavs(){ try{ return JSON.parse(exhibitionStore.getItem(FAV_KEY)||"[]"); }catch(e){ return []; } }
+  function saveFavs(arr){ try{ exhibitionStore.setItem(FAV_KEY,JSON.stringify(arr)); }catch(e){} }
+  function toggleFav(id){
+    var f=loadFavs(), i=f.indexOf(id);
+    if(i>=0) f.splice(i,1); else f.push(id);
+    saveFavs(f); return i<0;
+  }
+  function pushHistory(r){
+    var list = loadHistory();
+    if(!r.id) r.id=Date.now()+"-"+Math.floor(Math.random()*10000);
+    list.unshift(r);
+    saveHistory(list);
+    renderHistory(); renderStats();
+  }
+  var histFilter="all";
+  function renderHistory(){
+    var list = loadHistory(), favs=loadFavs();
+    var kw = $("#searchBox").value.trim();
+    var shown = list.filter(function(r){
+      if(histFilter==="fav" && favs.indexOf(r.id)<0) return false;
+      if(kw && r.question.indexOf(kw)<0 && r.sourceText.indexOf(kw)<0) return false;
+      return true;
+    });
+    var box = $("#historyList");
+    if(!shown.length){
+      box.innerHTML = '<div class="empty">'+(list.length?"没有匹配的记录":"还没有记录，先问一卦吧。")+'</div>';
+      return;
+    }
+    box.innerHTML = shown.map(function(r){
+      var on = favs.indexOf(r.id)>=0;
+      var idx = list.indexOf(r);
+      return '<div class="history-item" data-i="'+idx+'"><div style="min-width:0"><div class="q">'+esc(r.question)+'</div>'+
+        '<div class="meta">'+esc(r.modeName)+' · '+esc(r.sourceText)+' · '+esc(r.time)+'</div></div>'+
+        '<div class="right"><span class="s">'+r.score+' 分</span>'+
+        '<button class="star-btn '+(on?'on':'')+'" data-fav="'+esc(r.id)+'" title="收藏">★</button></div></div>';
+    }).join("");
+    $$(".history-item").forEach(function(el){
+      el.onclick = function(e){
+        if(e.target.classList.contains("star-btn")) return;
+        renderResult(list[Number(el.getAttribute("data-i"))]);
+      };
+    });
+    $$(".star-btn").forEach(function(btn){
+      btn.onclick = function(e){
+        e.stopPropagation();
+        var now=toggleFav(btn.getAttribute("data-fav"));
+        btn.classList.toggle("on",now);
+        toast(now?"已加入收藏":"已取消收藏");
+        renderHistory(); renderStats();
+      };
+    });
+  }
+
+  /* ========== 统计面板 ========== */
+  function sparkline(values,w,h){
+    if(!values.length) return "";
+    var max=Math.max.apply(null,values), min=Math.min.apply(null,values), range=max-min||1;
+    var pts=values.map(function(v,i){
+      var x=values.length===1?w/2:(i/(values.length-1))*(w-12)+6;
+      var y=h-8-((v-min)/range)*(h-16);
+      return x.toFixed(1)+","+y.toFixed(1);
+    }).join(" ");
+    var area="6,"+(h-8)+" "+pts+" "+(w-6)+","+(h-8);
+    return '<svg class="spark-svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
+      '<polygon points="'+area+'" fill="rgba(195,154,46,.12)"/>'+
+      '<polyline points="'+pts+'" fill="none" stroke="#c39a2e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '</svg>';
+  }
+  function renderStats(){
+    var list=loadHistory(), box=$("#statsBody");
+    if(!list.length){
+      box.innerHTML='<div class="empty-stat">完成第一次占问后，这里会生成你的决策趋势图与领域分布 📊</div>';
+      return;
+    }
+    var scores=list.map(function(r){return r.score;});
+    var avg=Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length);
+    var modeCount={}, domainCount={};
+    list.forEach(function(r){
+      modeCount[r.modeName]=(modeCount[r.modeName]||0)+1;
+      domainCount[r.domain]=(domainCount[r.domain]||0)+1;
+    });
+    var topMode=Object.keys(modeCount).sort(function(a,b){return modeCount[b]-modeCount[a];})[0];
+    var trend=list.slice(0,10).reverse().map(function(r){return r.score;});
+    var doms=Object.keys(domainCount).sort(function(a,b){return domainCount[b]-domainCount[a];});
+    var distHTML=doms.map(function(d){
+      var pct=Math.round(domainCount[d]/list.length*100);
+      return '<div class="dist-row"><span class="name">'+esc(d)+'</span><span class="bar-wrap"><span class="bar-in" style="width:'+pct+'%"></span></span><span class="val">'+domainCount[d]+'</span></div>';
+    }).join("");
+    box.innerHTML=
+      '<div class="stat-grid">'+
+        '<div class="stat-box"><b>'+list.length+'</b><small>累计占问</small></div>'+
+        '<div class="stat-box"><b>'+avg+'</b><small>平均指数</small></div>'+
+        '<div class="stat-box"><b>'+Math.max.apply(null,scores)+'</b><small>最高指数</small></div>'+
+        '<div class="stat-box"><b style="font-size:15px;padding-top:6px">'+esc(topMode)+'</b><small>常用方式</small></div>'+
+      '</div>'+
+      '<div class="spark-wrap"><div class="spark-head"><span>近 '+trend.length+' 次决策指数趋势</span><b>'+trend[0]+' → '+trend[trend.length-1]+'</b></div>'+sparkline(trend,600,80)+'</div>'+
+      '<div class="section-title">关注领域分布</div><div class="dist">'+distHTML+'</div>';
+  }
+
+  /* ========== 今日一签 ========== */
+  var TAIJI='<svg class="daily-taiji" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#fffdf8" stroke="#c39a2e" stroke-width="1.5"/><path d="M22 1a21 21 0 0 1 0 42 10.5 10.5 0 0 0 0-21 10.5 10.5 0 0 1 0-21Z" fill="#b23a2e"/><circle cx="22" cy="11.5" r="3" fill="#fffdf8"/><circle cx="22" cy="32.5" r="3" fill="#b23a2e"/></svg>';
+  function renderDaily(){
+    var d=new Date(), key=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+    var sign=SIGNS[hash(key)%SIGNS.length];
+    var yi = sign.score>=76?"行动 · 沟通 · 推进":(sign.score>=57?"观察 · 准备 · 复盘":"静心 · 等待 · 蓄力");
+    var ji = sign.score>=76?"拖延 · 犹豫":(sign.score>=57?"冲动 · 冒进":"强求 · 远行");
+    $("#dailyCard").innerHTML = TAIJI+
+      '<div class="daily-body"><div class="daily-tag">今日一签 · '+key+'</div>'+
+      '<div class="daily-poem">'+esc(sign.poem)+'</div>'+
+      '<div class="daily-yiji"><span><b>宜</b> '+yi+'</span><span><b>忌</b> '+ji+'</span></div></div>'+
+      '<div class="daily-level">'+esc(sign.level)+'</div>';
+  }
+  renderDaily();
+
+  /* ========== 导出记录 ========== */
+  $("#exportBtn").onclick=function(){
+    var list=loadHistory();
+    if(!list.length){ toast("还没有记录可导出"); return; }
+    var text=list.map(function(r,i){
+      return "【"+(i+1)+"】"+r.time+"\n所问："+r.question+"\n方式："+r.modeName+" · "+r.sourceText+"（"+r.mood+"）\n指数："+r.score+"\n"+r.poem+"\n"+r.analysis+"\n建议：\n"+r.advice.map(function(x,j){return "  "+(j+1)+". "+x;}).join("\n");
+    }).join("\n\n"+"=".repeat(36)+"\n\n");
+    try{
+      var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+      var url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download="灵签阁-占问记录-"+new Date().toISOString().slice(0,10)+".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url); toast("已导出 "+list.length+" 条记录");
+    }catch(e){ toast("导出失败，请重试"); }
+  };
+
+  /* ========== 交互 ========== */
+  var mode="lot", mood="犹豫", running=false;
+  var RANDOM_Q=[
+    "下周要不要向老板提加薪？有点犹豫。",
+    "该不该跟认识三年的朋友一起创业？担心亏钱。",
+    "这个周末适不适合表白？",
+    "现在入手新能源股票合适吗？怕有风险。",
+    "要不要跳槽去那家新公司？机会难得但不太稳定。",
+    "今年要不要考研？担心备考时间不够。",
+    "该不该搬去另一个城市生活？",
+    "要不要跟室友摊牌沟通作息问题？",
+    "这个项目值得投入全部精力吗？",
+    "要不要现在买新房？手里资金不算宽裕。"
+  ];
+  $("#randomBtn").onclick=function(){
+    $("#question").value=pickBy(RANDOM_Q,Math.floor(Math.random()*RANDOM_Q.length));
+    updateCounter(); $("#hint").textContent=""; toast("已为你随机生成一个问题");
+  };
+  function updateCounter(){ $("#counter").textContent=$("#question").value.length+" / 200 字"; }
+  $("#question").addEventListener("input",updateCounter);
+  updateCounter();
+
+  $$(".mood").forEach(function(btn){
+    btn.onclick=function(){
+      $$(".mood").forEach(function(b){b.classList.remove("active");});
+      btn.classList.add("active"); mood=btn.getAttribute("data-mood");
+    };
+  });
+
+  function run(){
+    if(running) return;
+    var q=$("#question").value.trim();
+    if(q.length<4){ $("#hint").textContent = "请至少写下 4 个字，把想问的事情说清楚一些。"; return; }
+    $("#hint").textContent=""; running=true;
+    $("#startBtn").disabled=true; $("#result").hidden=true;
+    var task = mode==="lot"?animateLot():(mode==="hex"?animateHex():animateJiao());
+    task.then(function(raw){
+      var res=interpret(q,raw);
+      renderResult(res); pushHistory(res);
+    }).catch(function(e){
+      $("#hint").textContent="起卦时出了点小问题，请再试一次。"; console.error(e);
+    }).then(function(){
+      running=false; $("#startBtn").disabled=false;
+    });
+  }
+  $$(".mode").forEach(function(btn){
+    btn.onclick=function(){
+      $$(".mode").forEach(function(b){b.classList.remove("active");});
+      btn.classList.add("active");
+      mode=btn.getAttribute("data-mode");
+      $("#startBtn").textContent=mode==="lot"?"诚 心 求 签":(mode==="hex"?"诚 心 起 卦":"诚 心 掷 筊");
+    };
+  });
+  $$(".chip-btn").forEach(function(btn){
+    btn.onclick=function(){ $("#question").value=btn.getAttribute("data-q"); updateCounter(); $("#hint").textContent=""; };
+  });
+  $("#easterEgg").onclick=function(){
+    $("#question").value=SECRET_PASSPHRASE;
+    updateCounter();
+    $("#hint").textContent="";
+    openSecret();
+  };
+  $("#clearHistory").onclick=function(){
+    if(!loadHistory().length) return;
+    if(window.confirm("确定清空全部占问记录吗？收藏也会一并取消。")){
+      saveHistory([]); saveFavs([]); renderHistory(); renderStats(); toast("记录已清空");
+    }
+  };
+  $$(".link-btn[data-filter]").forEach(function(btn){
+    btn.onclick=function(){
+      $$(".link-btn[data-filter]").forEach(function(b){b.classList.remove("active");});
+      btn.classList.add("active"); histFilter=btn.getAttribute("data-filter"); renderHistory();
+    };
+  });
+  $("#searchBox").addEventListener("input",renderHistory);
+
+  /* ========== 隐藏界面 · 暗夜塔罗 ========== */
+  var TAROT_IMG_DIR = "塔罗牌素材/";
+  var MAJOR_ARCANA = [
+    {n:0, cn:"愚者",en:"THE FOOL",g:"🃏",img:"愚人.png",up:"新的开始、冒险、天真",rev:"鲁莽、逃避、不切实际"},
+    {n:1, cn:"魔术师",en:"THE MAGICIAN",g:"🪄",img:"魔术师.png",up:"创造力、行动力、资源齐备",rev:"欺骗、才能浪费、操控"},
+    {n:2, cn:"女祭司",en:"THE HIGH PRIESTESS",g:"🌙",img:"女祭司.png",up:"直觉、潜意识、静观其变",rev:"隐藏的真相、忽视直觉"},
+    {n:3, cn:"女皇",en:"THE EMPRESS",g:"👑",img:"皇后.png",up:"丰收、滋养、创造力旺盛",rev:"停滞、过度依赖、创作受阻"},
+    {n:4, cn:"皇帝",en:"THE EMPEROR",g:"🏛",img:"皇帝.png",up:"权威、秩序、稳固结构",rev:"专制、僵化、失控"},
+    {n:5, cn:"教皇",en:"THE HIEROPHANT",g:"📜",img:"教皇.png",up:"传统、指引、寻求导师",rev:"教条、叛逆、不切实际"},
+    {n:6, cn:"恋人",en:"THE LOVERS",g:"💞",img:"恋人们.png",up:"结合、选择、价值观一致",rev:"失衡、错误选择、沟通不良"},
+    {n:7, cn:"战车",en:"THE CHARIOT",g:"🛞",img:"战车.png",up:"意志、胜利、勇往直前",rev:"失控、方向不明、急躁"},
+    {n:8, cn:"力量",en:"STRENGTH",g:"🦁",img:"力量.png",up:"勇气、温柔的坚持、自制",rev:"自我怀疑、蛮力、动摇"},
+    {n:9, cn:"隐者",en:"THE HERMIT",g:"🕯",img:"隐士.png",up:"内省、独处、寻求智慧",rev:"孤立、逃避、固执"},
+    {n:10,cn:"命运之轮",en:"WHEEL OF FORTUNE",g:"☸",img:"幸运之轮.png",up:"转机、循环、顺势而为",rev:"停滞、厄运、抗拒变化"},
+    {n:11,cn:"正义",en:"JUSTICE",g:"⚖",img:"正义.png",up:"公正、平衡、因果分明",rev:"偏见、不公、逃避责任"},
+    {n:12,cn:"倒吊人",en:"THE HANGED MAN",g:"🙃",img:"倒吊人.png",up:"换位思考、牺牲、暂停",rev:"无谓牺牲、拖延、固执"},
+    {n:13,cn:"死神",en:"DEATH",g:"💀",img:"死亡.png",up:"结束与重生、果断蜕变",rev:"抗拒改变、停滞、恐惧"},
+    {n:14,cn:"节制",en:"TEMPERANCE",g:"🏺",img:"节制.png",up:"平衡、调和、耐心",rev:"极端、失衡、急躁"},
+    {n:15,cn:"恶魔",en:"THE DEVIL",g:"😈",img:"魔鬼.png",up:"束缚、欲望、执念",rev:"挣脱束缚、觉醒、释放"},
+    {n:16,cn:"高塔",en:"THE TOWER",g:"🗼",img:"塔楼.png",up:"突变、瓦解、真相揭露",rev:"延迟的危机、内在动荡"},
+    {n:17,cn:"星星",en:"THE STAR",g:"⭐",img:"星星.png",up:"希望、疗愈、灵感",rev:"失望、信心动摇、绝望"},
+    {n:18,cn:"月亮",en:"THE MOON",g:"🌕",img:"月亮.png",up:"潜意识、迷雾、直觉",rev:"真相浮现、困惑消散"},
+    {n:19,cn:"太阳",en:"THE SUN",g:"☀",img:"太阳.png",up:"喜悦、成功、活力充沛",rev:"暂时阴霾、过度乐观"},
+    {n:20,cn:"审判",en:"JUDGEMENT",g:"📯",img:"判决.png",up:"觉醒、召唤、重新评估",rev:"自我批判、犹豫不决"},
+    {n:21,cn:"世界",en:"THE WORLD",g:"🌍",img:"世界.png",up:"圆满、完成、新阶段",rev:"未竟之事、延迟、缺口"}
+  ];
+
+  var secretOpen=false, secretBusy=false, secretDrawCount=0, secretCurrentQ="";
+  var SECRET_PASSPHRASE="我想占卜";
+  function isSecretTrigger(q){
+    return q.toLowerCase().replace(/\s/g,"").indexOf(SECRET_PASSPHRASE)>=0;
+  }
+  /* ===== 占卜师语言池：多套说法随机切换，避免每次都一个样 ===== */
+  var SEER_LINES = {
+    welcome:[
+      "欢迎来啦～ 坐，先喝口茶。心里想问什么，慢慢说给我听。☕",
+      "呀，你来啦。今天阳光正好，我们边喝茶边聊，好吗？",
+      "来啦？我刚泡好茶，正等着有人来问问题呢。说说看，什么事放在心上了？",
+      "你好呀～ 拉把椅子坐下吧。别紧张，塔罗只是帮我们把心里的话摊开看看。",
+      "又见面啦！我刚把牌理好，等着你呢。想问什么，尽管开口。"
+    ],
+    listen:[
+      "我听到啦～ 深呼吸，放松一点，凭第一感觉挑一张牌吧，我们一起来看看。",
+      "嗯，我记下了。闭上眼睛想一想这个问题，然后凭直觉选一张牌——不用想太多。",
+      "这个问题我收到了。来，先深吸一口气，让心安静下来，选一张最吸引你的牌。",
+      "好，我听见你的疑问了。别急着分析，跟着感觉走，挑一张牌吧。",
+      "收到啦。把注意力放在问题上，看看哪张牌在向你招手。"
+    ],
+    upright:[
+      "这张{p}是正位呢，能量很顺畅。",
+      "{p}正位，它传来的讯息很清楚。",
+      "哦，{p}正位——它好像正好回应了你刚才的问题。",
+      "看，{p}正位，这张牌带着不错的消息来啦。",
+      "{p}正位，嗯，这张牌的表情很舒展。"
+    ],
+    reversed:[
+      "{p}是逆位，别担心，它只是提醒你留意某些地方。",
+      "这张{p}逆位了，我们换个角度看看它想说什么。",
+      "{p}逆位，能量有点打结，慢慢来就好。",
+      "嗯，{p}逆位——它希望你先停一停、看一看。",
+      "{p}逆位啦，别慌，逆位也是在给你提个醒。"
+    ],
+    openingGood:[
+      "三张牌里两张正位，这是个不错的信号呀。",
+      "牌面很亮眼，多数都是正位呢。",
+      "嗯，这组牌的能量很正向，看着就让人安心。",
+      "哇，抽到这么多正位，看来事情在往好的方向走。",
+      "这组牌挺明朗的，好消息藏不住呀。"
+    ],
+    verdictGood:[
+      "占卜师笑着点点头：时机和状态都站在你这边，放心去做吧，只是别忽略了小细节哦。",
+      "占卜师眼睛一亮：节奏把握得不错，继续保持，好事会顺着来的。",
+      "占卜师轻轻合上手里的书：你看，牌在告诉你——可以出发了。",
+      "占卜师微笑着说：你的准备已经够了，接下来大胆一点，会有惊喜等你。",
+      "占卜师敲了敲桌面：心气很足，就照这个劲头往前走，稳稳的。"
+    ],
+    openingMid:[
+      "正位逆位交错，事情还在酝酿之中。",
+      "这张牌有明有暗，说明事情还在调整。",
+      "牌面有呼应也有提醒，我们慢慢看。",
+      "嗯，有正有逆，答案还没完全浮出来呢。",
+      "牌阵有点摇摆，说明这件事还在找方向。"
+    ],
+    verdictMid:[
+      "占卜师慢慢说道：路是走得通的，只是别太急。把能准备的都准备好，剩下的交给时间。",
+      "占卜师歪了歪头：方向没错，就是火候还差一点，再等等、再打磨一下。",
+      "占卜师温和地说：别急着下结论，先把手边的小事理顺，局面会慢慢清楚的。",
+      "占卜师抬眼看了看牌：可以走，但要走稳。多留个心眼，别让自己太累。",
+      "占卜师托着下巴想了想：再给自己一点时间，答案会自己浮上来的。"
+    ],
+    openingBad:[
+      "这次抽到的三张都是逆位，别灰心呀。",
+      "牌面偏沉，不过这不是坏事，只是提醒。",
+      "三张逆位，先别急，我们看看它在提醒什么。",
+      "嗯……牌面有点沉，但别担心，逆位也是在帮你看清方向。",
+      "这回牌面不太亮，不过别紧张，我们慢慢拆开看。"
+    ],
+    verdictBad:[
+      "占卜师温和地说：现在可能还不是最好的时候，与其硬撑，不如先歇一歇、补补底气，好机会会再来的。",
+      "占卜师轻轻按了按你的肩：先慢下来吧，把心安顿好，路会自己打开的。",
+      "占卜师认真地看着牌：眼下有点逆风，不过绕个弯也没关系，先照顾好自己。",
+      "占卜师想了想说：这张牌是让你别硬来。暂缓一步，反而能看清真正想要什么。",
+      "占卜师温声说：先别往前冲，把根基打牢，等风顺了再出发也不迟。"
+    ]
+  };
+  var _seerLastIdx={};
+  function pickLine(key,vars){
+    var pool=SEER_LINES[key]||[""];
+    var i=Math.floor(Math.random()*pool.length);
+    if(pool.length>1&&i===_seerLastIdx[key]) i=(i+1)%pool.length;
+    _seerLastIdx[key]=i;
+    var s=pool[i];
+    if(vars) for(var k in vars){ s=s.split("{"+k+"}").join(vars[k]); }
+    return s;
+  }
+  function openSecret(){
+    if(secretOpen) return;
+    secretOpen=true;
+    var ov=$("#secretOverlay");
+    // 重置过渡动画，保证每次进入都重新播放
+    ov.classList.remove("open"); void ov.offsetWidth;
+    ov.classList.add("open");
+    ov.setAttribute("aria-hidden","false");
+    resetTarot();
+    $("#secretLog").innerHTML="";
+    var welcome=pickLine("welcome");
+    addLog("a",welcome);
+    setSpeech(welcome);
+    setTimeout(function(){ $("#secretInput").focus(); },900);
+  }
+  function closeSecret(){
+    if(!secretOpen) return;
+    secretOpen=false;
+    $("#secretOverlay").classList.remove("open");
+    $("#secretOverlay").setAttribute("aria-hidden","true");
+  }
+  function resetTarot(){
+    secretDrawCount=0; secretBusy=false;
+    var row=$("#tarotRow"); row.innerHTML="";
+    for(var i=0;i<3;i++){
+      row.insertAdjacentHTML("beforeend",
+        '<div class="tarot-card" data-i="'+i+'"><div class="inner">'+
+        '<div class="card-back"><span class="gem"></span></div><div class="card-face"></div></div></div>');
+    }
+    $$(".tarot-card").forEach(function(c){ c.onclick=onCardClick; });
+    $("#secretSend").disabled=false;
+  }
+  function drawCard(card){
+    if(card.classList.contains("drawn")||secretBusy) return;
+    secretBusy=true;
+    card.classList.add("drawn","flipped");
+    var arcana=MAJOR_ARCANA[Math.floor(Math.random()*MAJOR_ARCANA.length)];
+    var reversed=Math.random()<0.38;
+    var face=card.querySelector(".card-face");
+    var numeral = arcana.n===0 ? "0" : (arcana.n<10 ? "0"+arcana.n : ""+arcana.n);
+    face.innerHTML=
+      '<div class="card-frame"><span class="corner tl"></span><span class="corner tr"></span>'+
+      '<span class="corner bl"></span><span class="corner br"></span>'+
+      '<div style="display:grid;height:100%;place-items:center;font-size:clamp(32px,6vw,84px);background:radial-gradient(#704789,#130f30)">'+arcana.g+'</div>'+
+      '</div>'+
+      '<div class="card-caption"><span class="numeral">'+numeral+'</span>'+
+      '<span class="cn">'+esc(arcana.cn)+'</span>'+
+      '<span class="ori'+(reversed?' rev':'')+'">'+(reversed?'逆位':'正位')+'</span></div>';
+    card._card={arcana:arcana,reversed:reversed};
+    var flash=$("#secretFlash"); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+    tone(392,.18); setTimeout(function(){ tone(523,.25); },140);
+    var msg=pickLine(reversed?"reversed":"upright",{p:arcana.cn})+
+      (reversed?"逆位的提醒是":"这张牌想说的是")+"："+
+      (reversed?arcana.rev:arcana.up)+"。";
+    setSpeech(msg,function(){
+      secretDrawCount++;
+      if(secretDrawCount>=3){
+        setTimeout(secretConclusion,700);
+      }else{
+        secretBusy=false;
+      }
+    });
+  }
+  function onCardClick(e){
+    var card=e.currentTarget;
+    drawCard(card);
+  }
+  function setSpeech(text,cb){
+    var el=$("#seerSpeech");
+    el.textContent=""; var i=0;
+    el.innerHTML='<span class="cursor"></span>';
+    clearInterval(setSpeech._t);
+    setSpeech._t=setInterval(function(){
+      if(i>=text.length){
+        clearInterval(setSpeech._t);
+        if(cb) cb();
+        return;
+      }
+      el.innerHTML=esc(text.slice(0,++i))+'<span class="cursor"></span>';
+    },26);
+  }
+  function addLog(who,text){
+    var d=document.createElement("div");
+    d.className="log-item "+who;
+    d.textContent=text;
+    var box=$("#secretLog");
+    box.appendChild(d); box.scrollTop=box.scrollHeight;
+  }
+  function secretConclusion(){
+    var cards=$$(".tarot-card").map(function(c){ return c._card; }).filter(Boolean);
+    var upright=cards.filter(function(c){ return !c.reversed; }).length;
+    var a=analyzeQuestion(secretCurrentQ||"这件事");
+    var opening, verdict;
+    if(upright>=2){
+      opening=pickLine("openingGood");
+      verdict=pickLine("verdictGood");
+    }else if(upright===1){
+      opening=pickLine("openingMid");
+      verdict=pickLine("verdictMid");
+    }else{
+      opening=pickLine("openingBad");
+      verdict=pickLine("verdictBad");
+    }
+    var names=cards.map(function(c){return c.arcana.cn+(c.reversed?"（逆）":"（正）");}).join(" · ");
+    var full=opening+"你抽到的是："+names+"。"+verdict+" "+a.domain.reading;
+    addLog("a",full);
+    setSpeech(full);
+    secretBusy=false;
+    $("#secretSend").disabled=false;
+    chime();
+  }
+  function secretAsk(){
+    if(secretBusy) return;
+    var q=$("#secretInput").value.trim();
+    if(!q){ return; }
+    $("#secretInput").value="";
+    secretCurrentQ=q;
+    addLog("q","你问："+q);
+    setSpeech(pickLine("listen"));
+    resetTarotKeepLog();
+    secretBusy=false;
+  }
+  function resetTarotKeepLog(){
+    secretDrawCount=0;
+    var row=$("#tarotRow"); row.innerHTML="";
+    for(var i=0;i<3;i++){
+      row.insertAdjacentHTML("beforeend",
+        '<div class="tarot-card" data-i="'+i+'"><div class="inner">'+
+        '<div class="card-back"><span class="gem"></span></div><div class="card-face"></div></div></div>');
+    }
+    $$(".tarot-card").forEach(function(c){ c.onclick=onCardClick; });
+    $("#secretSend").disabled=false;
+  }
+
+  $("#secretClose").onclick=closeSecret;
+  $("#secretSend").onclick=secretAsk;
+  $("#secretInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ secretAsk(); } });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&secretOpen){ closeSecret(); } });
+
+  /* 主界面统一入口：检测隐藏触发口令 */
+  function tryStart(){
+    var q=$("#question").value.trim();
+    if(isSecretTrigger(q)){ $("#hint").textContent=""; openSecret(); return; }
+    run();
+  }
+  $("#startBtn").onclick=tryStart;
+  $("#question").addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ tryStart(); }
+  });
+
+  renderHistory(); renderStats();
+})();
+</script>
+</body>
+</html>

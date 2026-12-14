@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data: blob:;font-src 'self' data:;connect-src 'none';form-action 'none';base-uri 'none'">
+ <meta charset="utf-8"><script>
+ const exhibitionStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})();
+ async function offlineRequest(u){if(window.archiveData?.[u])return new Response(JSON.stringify(window.archiveData[u]));throw new Error('展厅仅开放离线体验')}
+ document.addEventListener("click",e=>{const link=e.target.closest('a[href^="#"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView({behavior:'smooth'})}});
+ </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DepthRelief · 助盲触觉照片工坊</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050a12;--panel:rgba(10,20,34,.92);--line:rgba(90,160,230,.16);
+  --txt:#dce8f5;--dim:#7793b3;--cyan:#39d8ff;--blue:#4a9eff;
+  --gold:#ffc76b;--green:#37dfa0;--red:#ff5b76;--purple:#a98bff;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px}
+button,input,select{font-family:inherit}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(90,160,230,.25);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+#app{display:flex;height:100vh}
+/* 侧栏 */
+#side{width:278px;flex:0 0 278px;background:linear-gradient(180deg,#0a1628,#050c17);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 14px;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:0 4px 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.logo .m{width:36px;height:36px;border:1.5px solid var(--cyan);border-radius:9px;display:flex;
+  align-items:center;justify-content:center;font-size:18px;color:var(--cyan);box-shadow:0 0 14px rgba(57,216,255,.25)}
+.logo h1{font-size:15px;font-weight:600;letter-spacing:.4px}
+.logo small{display:block;font-size:8.5px;color:var(--dim);letter-spacing:1.2px;margin-top:2px}
+.sec{margin-bottom:17px}
+.sec>h4{font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:9px;
+  text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.sec>h4:before{content:"";width:3px;height:11px;background:var(--cyan);border-radius:2px}
+#drop{border:1.5px dashed rgba(90,160,230,.38);border-radius:8px;padding:16px 10px;text-align:center;
+  cursor:pointer;transition:.18s;background:rgba(40,100,170,.05)}
+#drop:hover{border-color:var(--cyan);background:rgba(57,216,255,.08)}
+#drop .ic{font-size:25px;color:var(--cyan);margin-bottom:5px;line-height:1}
+#drop .t{font-size:12px;margin-bottom:3px}
+#drop .s{font-size:10px;color:var(--dim)}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(80,150,220,.09);color:var(--txt);
+  padding:7px 10px;border-radius:5px;cursor:pointer;font-size:11px;transition:.15s;flex:1}
+.btn:hover{background:rgba(80,150,220,.2)}
+.btn.primary{background:var(--cyan);color:#04131f;border-color:var(--cyan);font-weight:600}
+.btn.primary:hover{background:#6eeaff}
+.btn.gold{background:rgba(255,199,107,.13);color:var(--gold);border-color:rgba(255,199,107,.4)}
+.btn.gold:hover{background:rgba(255,199,107,.22)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.sl{margin-bottom:11px}
+.sl label{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px}
+.sl label b{color:var(--cyan);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:4px;accent-color:var(--cyan);cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:rgba(40,90,150,.08);color:var(--dim);
+  padding:6px 8px;border-radius:5px;cursor:pointer;font-size:11px;transition:.15s;flex:1;text-align:center;min-width:56px}
+.chip:hover{border-color:rgba(57,216,255,.5)}
+.chip.on{background:rgba(57,216,255,.15);border-color:var(--cyan);color:var(--cyan)}
+.demo-shapes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.demo-shapes .ds{width:calc(25% - 5px);aspect-ratio:1;border:1px solid var(--line);border-radius:6px;
+  background:rgba(40,90,150,.08);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:2px;transition:.15s}
+.demo-shapes .ds:hover{border-color:var(--cyan);background:rgba(57,216,255,.12)}
+.demo-shapes .ds svg{width:26px;height:26px;fill:var(--dim)}
+.demo-shapes .ds:hover svg,.demo-shapes .ds.on svg{fill:var(--cyan)}
+.demo-shapes .ds span{font-size:10px;color:var(--dim);line-height:1.2;margin-top:1px}
+.demo-shapes .ds.on{border-color:var(--cyan);background:rgba(57,216,255,.15)}
+.demo-shapes .ds.on span{color:var(--cyan)}
+.switch{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);cursor:pointer;margin-bottom:9px}
+.switch input{accent-color:var(--cyan);width:auto}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);
+  font-size:9.5px;color:var(--dim);line-height:1.7}
+.mini-stat{font-size:10px;color:var(--dim);line-height:1.8}
+.mini-stat b{color:var(--green)}
+/* 主区 */
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+#head{height:54px;flex:0 0 54px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:14px;padding:0 20px;background:rgba(6,12,22,.6)}
+#head h2{font-size:15px;font-weight:600}
+#head .sub{color:var(--dim);font-size:11px}
+#head .spacer{flex:1}
+.hchip{font-size:10px;color:var(--dim);padding:5px 9px;border:1px solid var(--line);border-radius:14px}
+.hchip b{color:var(--cyan);font-weight:600}
+#stage{flex:1;position:relative;min-height:0;background:radial-gradient(ellipse at 50% 45%,#122540,#060c16 72%)}
+#cv{width:100%;height:100%;display:block}
+.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--dim);
+  background:rgba(6,14,26,.7);padding:6px 14px;border-radius:14px;border:1px solid var(--line);pointer-events:none}
+/* 深度图浮窗 */
+#depthBox{position:absolute;top:14px;right:14px;width:150px;background:rgba(6,14,26,.85);
+  border:1px solid var(--line);border-radius:7px;padding:8px;pointer-events:none}
+#depthBox .lb{font-size:9px;color:var(--dim);margin-bottom:6px;display:flex;justify-content:space-between}
+#depthBox .lb b{color:var(--cyan)}
+#depthCv{width:100%;height:100px;display:block;border-radius:4px;background:#0a1424}
+#srcBox{position:absolute;top:158px;right:14px;width:150px;background:rgba(6,14,26,.85);
+  border:1px solid var(--line);border-radius:7px;padding:8px;pointer-events:none}
+#srcBox .lb{font-size:9px;color:var(--dim);margin-bottom:6px}
+#srcImg{width:100%;height:80px;object-fit:cover;border-radius:4px;display:none;background:#0a1424}
+#srcEmpty{height:80px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--dim)}
+/* 流程指示 */
+#flow{position:absolute;top:14px;left:14px;display:flex;gap:6px;align-items:center}
+.fstep{font-size:9.5px;color:var(--dim);padding:5px 9px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(6,14,26,.7);transition:.3s}
+.fstep.done{color:var(--green);border-color:rgba(55,223,160,.4)}
+.fstep.active{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 10px rgba(57,216,255,.25)}
+.farrow{color:var(--dim);font-size:11px}
+#loader{position:absolute;inset:0;background:rgba(6,12,22,.92);display:none;align-items:center;
+  justify-content:center;flex-direction:column;gap:14px;z-index:20;transition:opacity .4s}
+#loader .ring{width:40px;height:40px;border:2px solid rgba(57,216,255,.2);border-top-color:var(--cyan);
+  border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader .t{font-size:12px;color:var(--dim)}
+#loader .s{font-size:10px;color:var(--dim);opacity:.7}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(10,22,40,.96);border:1px solid var(--cyan);color:var(--txt);padding:10px 20px;
+  border-radius:6px;font-size:12px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.gal-item{display:flex;align-items:center;gap:7px;padding:5px;border:1px solid var(--line);border-radius:5px;
+  margin-bottom:5px;font-size:10px}
+.gal-item img{width:34px;height:34px;object-fit:cover;border-radius:3px}
+.gal-item .g-info{flex:1;min-width:0}
+.gal-item .g-info div{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal-item button{background:none;border:none;color:var(--cyan);cursor:pointer;font-size:10px;padding:2px}
+@media(max-width:900px){#side{width:236px;flex-basis:236px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="logo"><div class="m">◈</div><div><h1>DepthRelief</h1><small>助盲触觉照片工坊 · TACTILE PHOTO STUDIO</small></div></div>
+
+    <div class="sec">
+      <h4>照片来源</h4>
+      <div id="drop"><div class="ic">↥</div><div class="t">点击或拖拽照片到这里</div>
+        <div class="s">支持 JPG / PNG / WebP</div></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="demoBtn">载入示例</button>
+        <button class="btn" id="clearBtn">清空</button>
+      </div>
+      <div class="demo-shapes" id="demoShapes"></div>
+      <div class="s" style="margin-top:5px;font-size:11px;color:#7d8ca3">点图形直接生成 · 已按浮雕清晰度排序</div>
+    </div>
+
+    <div class="sec">
+      <h4>深度模型</h4>
+      <div class="mini-stat" id="modelInfo">正在加载 CNN 模型...</div>
+    </div>
+
+    <div class="sec">
+      <h4>浮雕参数</h4>
+      <div class="sl"><label>浮雕深度 <b id="vDepth">32</b></label>
+        <input type="range" id="depth" min="4" max="90" value="32"></div>
+      <div class="sl"><label>表面平滑 <b id="vSmooth">2</b></label>
+        <input type="range" id="smooth" min="0" max="5" value="2"></div>
+      <div class="sl"><label>对比增强 <b id="vContrast">1.4</b></label>
+        <input type="range" id="contrast" min="0.6" max="2.4" step="0.1" value="1.4"></div>
+      <div class="sl"><label>网格精度 <b id="vRes">96</b></label>
+        <input type="range" id="res" min="48" max="160" step="8" value="96"></div>
+      <div class="sl"><label>底座厚度 <b id="vBase">8</b></label>
+        <input type="range" id="base" min="0" max="30" value="8"></div>
+      <label class="switch"><input type="checkbox" id="invert"> 反转深度（远处凸起）</label>
+      <label class="switch"><input type="checkbox" id="autoRotate" checked> 自动旋转</label>
+    </div>
+
+    <div class="sec">
+      <h4>材质</h4>
+      <div class="chips" id="matChips">
+        <div class="chip on" data-m="plaster">石膏</div>
+        <div class="chip" data-m="bronze">青铜</div>
+        <div class="chip" data-m="gold">黄金</div>
+        <div class="chip" data-m="wood">木纹</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4>打光</h4>
+      <div class="chips" id="lightChips">
+        <div class="chip on" data-l="front">正面</div>
+        <div class="chip" data-l="side">侧面</div>
+        <div class="chip" data-l="top">顶光</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4>导出与作品库</h4>
+      <div class="row">
+        <button class="btn gold" id="exportBtn" disabled>导出 STL（打印触觉照片）</button>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <button class="btn" id="saveBtn" disabled>存入作品库</button>
+      </div>
+      <div id="gallery" style="margin-top:10px"></div>
+    </div>
+
+    <div class="side-foot">让视障朋友也能用手"看见"照片<br>照片仅在本地处理不上传 · 从零训练的 CNN</div>
+  </aside>
+
+  <div id="main">
+    <header id="head">
+      <h2>触觉浮雕预览</h2><span class="sub">让照片可以被手读出来 · 拖动旋转 · 滚轮缩放</span>
+      <span class="spacer"></span>
+      <span class="hchip">网格 <b id="hGrid">—</b></span>
+      <span class="hchip">三角面 <b id="hTri">—</b></span>
+      <span class="hchip">深度范围 <b id="hRange">—</b></span>
+    </header>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="flow">
+        <span class="fstep" id="fs1">① 照片</span><span class="farrow">→</span>
+        <span class="fstep" id="fs2">② AI深度估计</span><span class="farrow">→</span>
+        <span class="fstep" id="fs3">③ 触觉浮雕</span>
+      </div>
+      <div id="depthBox"><div class="lb"><span>AI 深度图</span><b id="dRange">—</b></div>
+        <canvas id="depthCv" width="64" height="64"></canvas></div>
+      <div id="srcBox"><div class="lb">原图</div><img id="srcImg" alt="原图">
+        <div id="srcEmpty">尚未载入照片</div></div>
+      <div class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
+      <div id="loader"><div class="ring"></div><div class="t" id="loadT">正在构建浮雕...</div>
+        <div class="s" id="loadS">CNN 正在逐像素估计深度</div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" style="display:none">
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="model_depth.js"></script>
+<script src="depth_infer.js"></script>
+<script>
+/* ============ 状态 ============ */
+const KEY='depthrelief_v1';
+let S={works:[]};
+let state={img:null,depth:null,mesh:null,base:null,material:'plaster',light:'front',params:{}};
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
+function save(){try{exhibitionStore.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：'+e.message)}}
+function load(){try{const r=exhibitionStore.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){console.warn(e)}}
+function readParams(){return {depth:+$('depth').value,smooth:+$('smooth').value,contrast:+$('contrast').value,
+  res:+$('res').value,base:+$('base').value,invert:$('invert').checked}}
+
+/* ============ Three.js 场景 ============ */
+let renderer,scene,camera,controls,keyLight,fillLight;
+const stage=$('stage'),cv=$('cv');
+function initThree(){
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0x000000,0);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;   // 压高光，避免浮雕被洗成纯白
+  renderer.toneMappingExposure=1.1;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(42,1,.1,3000);
+  camera.position.set(60,-150,250);   // 斜上方视角，能看出 Z 方向的起伏厚度
+  controls=new THREE.OrbitControls(camera,cv);
+  controls.enableDamping=true;controls.dampingFactor=.08;
+  controls.minDistance=90;controls.maxDistance=800;
+  controls.autoRotate=true;controls.autoRotateSpeed=1.2;
+
+  scene.add(new THREE.AmbientLight(0xffffff,.35));
+  keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(120,220,180);scene.add(keyLight);
+  fillLight=new THREE.DirectionalLight(0x88bbff,.3);fillLight.position.set(-150,-80,120);scene.add(fillLight);
+  const rim=new THREE.DirectionalLight(0xffd9a0,.25);rim.position.set(0,180,-160);scene.add(rim);
+
+  const grid=new THREE.GridHelper(520,26,0x2a4a70,0x162b45);
+  grid.rotation.x=Math.PI/2;grid.position.z=-52;scene.add(grid);
+  resize();addEventListener('resize',resize);loop();
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}
+
+const MATS={
+  plaster:{color:0xe6e6e2,rough:.92,metal:0},
+  bronze:{color:0xb87a3f,rough:.42,metal:.82},
+  gold:{color:0xffc94d,rough:.25,metal:1},
+  wood:{color:0xa9743f,rough:.78,metal:0}
+};
+let relief=null,baseMesh=null;
+function makeMaterial(name){
+  const m=MATS[name];
+  return new THREE.MeshStandardMaterial({color:m.color,roughness:m.rough,metalness:m.metal,
+    side:THREE.DoubleSide,flatShading:false});
+}
+
+/* ============ 深度图 -> 高度场 ============ */
+// depth: Float32Array(64*64), 值 0..1 (近=0, 远=1)
+function processDepth(depth,p){
+  const N=64;
+  let g=new Float32Array(depth);
+  // 反转
+  if(p.invert)for(let i=0;i<g.length;i++)g[i]=1-g[i];
+  // 平滑（3x3 多次）
+  for(let pass=0;pass<p.smooth;pass++){
+    const b=new Float32Array(g.length);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      let s=0,c=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const yy=y+dy,xx=x+dx;if(yy<0||yy>=N||xx<0||xx>=N)continue;
+        s+=g[yy*N+xx];c++;
+      }
+      b[y*N+x]=s/c;
+    }
+    g=b;
+  }
+  // 归一化到 0..1 + 对比增强
+  let mn=Infinity,mx=-Infinity;
+  for(const v of g){if(v<mn)mn=v;if(v>mx)mx=v}
+  const arr=new Float32Array(g.length);
+  for(let i=0;i<g.length;i++){
+    let v=(g[i]-mn)/Math.max(1e-6,mx-mn);
+    v=Math.pow(v,1/p.contrast); // 对比增强
+    arr[i]=v;
+  }
+  return {arr,mn,mx};
+}
+// 双线性采样 64x64 -> NxN
+function sampleDepth(arr,srcN,N,u,v){
+  const x=u*(srcN-1),y=v*(srcN-1),x0=Math.floor(x),y0=Math.floor(y);
+  const x1=Math.min(srcN-1,x0+1),y1=Math.min(srcN-1,y0+1),fx=x-x0,fy=y-y0;
+  return arr[y0*srcN+x0]*(1-fx)*(1-fy)+arr[y0*srcN+x1]*fx*(1-fy)
+        +arr[y1*srcN+x0]*(1-fx)*fy+arr[y1*srcN+x1]*fx*fy;
+}
+
+function buildRelief(){
+  if(!state.depth)return;
+  const p=readParams(),N=p.res;
+  const {arr,mn,mx}=processDepth(state.depth,p);
+  // 清旧
+  if(relief){scene.remove(relief);relief.geometry.dispose();relief.material.dispose()}
+  if(baseMesh){scene.remove(baseMesh);baseMesh.geometry.dispose();baseMesh.material.dispose()}
+  const W=200;
+  const geo=new THREE.PlaneGeometry(W,W,N-1,N-1);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const u=(pos.getX(i)+W/2)/W;      // 0..1
+    const v=1-(pos.getY(i)+W/2)/W;   // 顶行为0
+    const h=sampleDepth(arr,64,N,u,v)*p.depth;
+    pos.setZ(i,h);
+  }
+  geo.computeVertexNormals();
+  relief=new THREE.Mesh(geo,makeMaterial(state.material));
+  relief.rotation.x=-Math.PI/2*0.15;
+  scene.add(relief);
+  // 底座
+  if(p.base>0){
+    // 浮雕在 XY 平面、Z 为高度：底座应是 XY 方向 208×208、Z 方向薄片（p.base）
+    const bg=new THREE.BoxGeometry(W+8,W+8,p.base);
+    baseMesh=new THREE.Mesh(bg,makeMaterial(state.material));
+    baseMesh.position.z=-p.base/2-1;
+    baseMesh.rotation.x=-Math.PI/2*0.15;
+    scene.add(baseMesh);
+  }
+  state.params=p;
+  $('hGrid').textContent=N+'×'+N;
+  $('hTri').textContent=((N-1)*(N-1)*2).toLocaleString();
+  $('hRange').textContent=Math.round(p.depth)+'mm';
+  $('dRange').textContent=mn.toFixed(2)+'–'+mx.toFixed(2);
+  $('exportBtn').disabled=false;$('saveBtn').disabled=false;
+  drawDepthMap(arr);
+}
+
+function drawDepthMap(arr){
+  const c=$('depthCv'),ctx=c.getContext('2d'),img=ctx.createImageData(64,64);
+  for(let i=0;i<64*64;i++){
+    const v=arr[i];
+    // 热力配色：近=青绿 远=紫红
+    img.data[i*4]=Math.round(255*(1-v));
+    img.data[i*4+1]=Math.round(120+135*(1-Math.abs(v-.5)*2));
+    img.data[i*4+2]=Math.round(255*v);
+    img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+/* ============ 推理流程 ============ */
+function setFlow(step){
+  for(let i=1;i<=3;i++){
+    const el=$('fs'+i);
+    el.classList.toggle('done',i<step);
+    el.classList.toggle('active',i===step);
+  }
+}
+function showLoader(t,s){$('loadT').textContent=t;$('loadS').textContent=s||'';$('loader').style.opacity=1;$('loader').style.display='flex'}
+function hideLoader(){$('loader').style.opacity=0;setTimeout(()=>$('loader').style.display='none',400)}
+
+async function processImage(img){
+  state.img=img;
+  $('srcImg').src=img.src;$('srcImg').style.display='block';$('srcEmpty').style.display='none';
+  setFlow(2);
+  showLoader('AI 正在估计深度...','从零训练的 CNN 逐像素推理，生成可触摸的层次');
+  await new Promise(r=>setTimeout(r,60));
+  try{
+    state.depth=DepthInfer.fromImage(img);
+    setFlow(3);
+    showLoader('正在生成 3D 浮雕...','顶点位移 + 法线计算');
+    await new Promise(r=>setTimeout(r,60));
+    buildRelief();
+    hideLoader();
+    toast('触觉浮雕已生成，可拖动查看；满意就导出 STL 打印');
+  }catch(e){
+    hideLoader();toast('处理失败：'+e.message);console.error(e);
+  }
+}
+
+function loadFile(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{setFlow(1);processImage(img)};
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ============ 示例图形（高对比几何形，深度反差最强，最适合触摸辨认） ============
+   白底深色实心形状，命中模型的亮度/边缘线索，生成的浮雕起伏明显、轮廓清晰。
+   顺序按实测信噪比排序：实心圆 > 心形 > 正方形 > 箭头 > 三角 > 五角星 > 叉号。 */
+const DEMO_SHAPES=[
+  {id:'circle',  name:'实心圆'},
+  {id:'heart',   name:'心形'},
+  {id:'cross',   name:'叉号X'},
+  {id:'arrow',   name:'箭头'},
+  {id:'star',    name:'五角星'},
+  {id:'triangle',name:'三角形'},
+  {id:'square',  name:'正方形'},
+  {id:'portrait',name:'人像剪影'},
+];
+function makeDemoPhoto(shapeId){
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const x=c.getContext('2d');
+  const FG='#1e1e1e', BG='#f5f5f5';
+  x.fillStyle=BG;x.fillRect(0,0,512,512);
+  x.fillStyle=FG;x.strokeStyle=FG;
+  const poly=(pts)=>{x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);x.closePath();x.fill()};
+  switch(shapeId){
+    case 'circle':
+      x.beginPath();x.arc(256,256,160,0,Math.PI*2);x.fill();
+      x.fillStyle=BG;x.beginPath();x.arc(210,200,34,0,Math.PI*2);x.fill(); // 高光点，制造球面梯度
+      break;
+    case 'heart':
+      x.beginPath();x.arc(190,206,90,0,Math.PI*2);x.fill();
+      x.beginPath();x.arc(322,206,90,0,Math.PI*2);x.fill();
+      poly([[110,232],[402,232],[256,452]]);
+      break;
+    case 'square':
+      x.fillRect(110,110,292,292);
+      // 球面高光：让纯色块内部也有梯度，浮雕更立体
+      let g1=x.createRadialGradient(190,190,10,256,256,180);
+      g1.addColorStop(0,'rgba(255,255,255,.55)');g1.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=g1;x.fillRect(110,110,292,292);x.fillStyle=FG;
+      break;
+    case 'arrow':
+      poly([[256,60],[452,300],[334,300],[334,452],[178,452],[178,300],[60,300]]);
+      break;
+    case 'triangle':
+      poly([[256,80],[452,432],[60,432]]);
+      let g2=x.createRadialGradient(210,250,10,256,290,190);
+      g2.addColorStop(0,'rgba(255,255,255,.5)');g2.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=g2;x.beginPath();x.moveTo(256,80);x.lineTo(452,432);x.lineTo(60,432);x.closePath();x.fill();x.fillStyle=FG;
+      break;
+    case 'star':
+      poly([[256,84],[315,222],[460,232],[345,328],[385,468],[256,388],[127,468],[167,328],[52,232],[197,222]]);
+      break;
+    case 'cross':
+      x.lineWidth=62;x.lineCap='round';
+      x.beginPath();x.moveTo(122,122);x.lineTo(390,390);x.stroke();
+      x.beginPath();x.moveTo(390,122);x.lineTo(122,390);x.stroke();
+      break;
+    case 'portrait':
+    default:
+      // 原人像剪影（保留作对照）
+      const bg=x.createLinearGradient(0,0,0,512);bg.addColorStop(0,'#1a2a3a');bg.addColorStop(1,'#3a4a55');
+      x.fillStyle=bg;x.fillRect(0,0,512,512);
+      x.fillStyle='#22323f';x.beginPath();x.moveTo(0,300);x.lineTo(120,190);x.lineTo(240,280);x.lineTo(360,170);x.lineTo(512,290);x.lineTo(512,512);x.lineTo(0,512);x.fill();
+      x.fillStyle='#d9b48f';x.beginPath();x.arc(256,220,78,0,Math.PI*2);x.fill();
+      x.fillStyle='#3b6ea8';x.beginPath();x.ellipse(256,430,150,150,0,0,Math.PI*2);x.fill();
+      x.fillStyle='#2a2018';x.beginPath();x.arc(256,195,80,Math.PI,0);x.fill();
+      const hl=x.createRadialGradient(220,190,10,256,220,90);hl.addColorStop(0,'rgba(255,235,200,.5)');hl.addColorStop(1,'rgba(0,0,0,0)');
+      x.fillStyle=hl;x.beginPath();x.arc(256,220,78,0,Math.PI*2);x.fill();
+      x.fillStyle='#c0563f';x.beginPath();x.arc(120,440,42,0,Math.PI*2);x.fill();
+  }
+  const img=new Image();img.src=c.toDataURL('image/png');return img;
+}
+
+/* ============ STL 导出（封闭实体：顶面浮雕 + 底面 + 侧壁，可直接切片打印） ============ */
+function exportSTL(){
+  if(!state.depth)return;
+  const p=readParams(),N=p.res,W=200,zbot=-(p.base>0?p.base:1);
+  const {arr}=processDepth(state.depth,p);
+  const id=(r,c)=>r*N+c;
+  const px=c=>-W/2+c*W/(N-1), py=r=>W/2-r*W/(N-1);
+  // 顶面：与预览同源的高度场（不套用展示用倾角）
+  const T=[],B=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const u=c/(N-1),v=r/(N-1);
+    T.push([px(c),py(r),sampleDepth(arr,64,N,u,v)*p.depth]);
+    B.push([px(c),py(r),zbot]);
+  }
+  const tris=[];
+  const tri=(a,b,c)=>tris.push([a,b,c]);
+  for(let r=0;r<N-1;r++)for(let c=0;c<N-1;c++){
+    const a=id(r,c),b=id(r,c+1),d=id(r+1,c),e=id(r+1,c+1);
+    tri(T[a],T[d],T[b]); tri(T[b],T[d],T[e]);   // 顶面 +Z
+    tri(B[a],B[b],B[d]); tri(B[b],B[e],B[d]);   // 底面 -Z
+  }
+  // 侧壁：顺时针边界，法线朝外
+  const loop=[];
+  for(let c=0;c<N;c++)loop.push(id(0,c));
+  for(let r=1;r<N;r++)loop.push(id(r,N-1));
+  for(let c=N-2;c>=0;c--)loop.push(id(N-1,c));
+  for(let r=N-2;r>=1;r--)loop.push(id(r,0));
+  for(let i=0;i<loop.length;i++){
+    const a=loop[i],b=loop[(i+1)%loop.length];
+    tri(T[a],T[b],B[a]); tri(T[b],B[b],B[a]);
+  }
+  const lines=['solid DepthRelief'];
+  const f=n=>Number(n).toFixed(5);
+  for(const pts of tris){
+    const u=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1],pts[1][2]-pts[0][2]];
+    const v=[pts[2][0]-pts[0][0],pts[2][1]-pts[0][1],pts[2][2]-pts[0][2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const len=Math.hypot(n[0],n[1],n[2])||1;
+    lines.push(' facet normal '+f(n[0]/len)+' '+f(n[1]/len)+' '+f(n[2]/len));
+    lines.push('  outer loop');
+    pts.forEach(q=>lines.push('   vertex '+f(q[0])+' '+f(q[1])+' '+f(q[2])));
+    lines.push('  endloop');lines.push(' endfacet');
+  }
+  lines.push('endsolid DepthRelief');
+  const blob=new Blob([lines.join('\n')],{type:'model/stl'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='DepthRelief_'+Date.now()+'.stl';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('触觉照片已导出（封闭实体，'+tris.length.toLocaleString()+' 面），可切片打印给视障朋友触摸');
+}
+
+/* ============ 作品库 ============ */
+function renderGallery(){
+  const g=$('gallery');
+  if(!S.works.length){g.innerHTML='<div class="mini-stat">暂无作品，点「存入作品库」保存当前浮雕</div>';return}
+  g.innerHTML=S.works.map((w,i)=>'<div class="gal-item"><img src="'+w.thumb+'"><div class="g-info"><div>'+w.name+'</div><div>'+w.date+'</div></div>'+
+    '<button data-load="'+i+'">载入</button><button data-del="'+i+'">删</button></div>').join('');
+  g.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>toast('作品参数已记录，重新上传原图即可复现'));
+  g.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.works.splice(+b.dataset.del,1);save();renderGallery()});
+}
+
+/* ============ 事件绑定 ============ */
+function initUI(){
+  $('drop').onclick=()=>$('file').click();
+  $('file').onchange=e=>loadFile(e.target.files[0]);
+  $('drop').ondragover=e=>{e.preventDefault();$('drop').style.borderColor='var(--cyan)'};
+  $('drop').ondragleave=e=>{$('drop').style.borderColor=''};
+  $('drop').ondrop=e=>{e.preventDefault();$('drop').style.borderColor='';loadFile(e.dataTransfer.files[0])};
+  // 示例图形按钮
+  const SVG={
+    circle:'<circle cx="14" cy="14" r="10"/>',
+    heart:'<path d="M14 24 C2 15 2 6 8 6 C11 6 14 9 14 9 C14 9 17 6 20 6 C26 6 26 15 14 24Z"/>',
+    square:'<rect x="4" y="4" width="20" height="20"/>',
+    arrow:'<path d="M14 2 L25 15 L19 15 L19 25 L9 25 L9 15 L3 15Z"/>',
+    triangle:'<path d="M14 3 L26 25 L2 25Z"/>',
+    star:'<path d="M14 2 L17.5 10.5 L26.5 11 L19.5 17 L21.8 26 L14 21 L6.2 26 L8.5 17 L1.5 11 L10.5 10.5Z"/>',
+    cross:'<path d="M5 5 L9 3 L14 10 L19 3 L23 5 L16 14 L24 23 L20 25 L14 18 L8 25 L4 23 L12 14Z"/>',
+    portrait:'<circle cx="14" cy="10" r="5"/><path d="M4 26 C4 18 24 18 24 26Z"/>'
+  };
+  $('demoShapes').innerHTML=DEMO_SHAPES.map((s,i)=>
+    '<div class="ds" data-shape="'+s.id+'" title="'+s.name+'"><svg viewBox="0 0 28 28">'+SVG[s.id]+'</svg><span>'+s.name+'</span></div>').join('');
+  $('demoShapes').querySelectorAll('.ds').forEach(el=>{
+    el.onclick=()=>{
+      const id=el.dataset.shape;
+      $('demoShapes').querySelectorAll('.ds').forEach(b=>b.classList.toggle('on',b===el));
+      const img=makeDemoPhoto(id);
+      img.onload=()=>{setFlow(1);processImage(img)};
+      const nm=(DEMO_SHAPES.find(s=>s.id===id)||{}).name||'图形';
+      toast('已生成「'+nm+'」示例，浮雕起伏清晰可见');
+    };
+  });
+  $('demoBtn').onclick=()=>{
+    const first=$('demoShapes').querySelector('.ds');
+    if(first)first.click();
+  };
+  $('clearBtn').onclick=()=>{
+    if(relief){scene.remove(relief);relief.geometry.dispose();relief.material.dispose();relief=null}
+    if(baseMesh){scene.remove(baseMesh);baseMesh.geometry.dispose();baseMesh.material.dispose();baseMesh=null}
+    state.depth=null;state.img=null;setFlow(0);
+    $('exportBtn').disabled=true;$('saveBtn').disabled=true;
+    $('srcImg').style.display='none';$('srcEmpty').style.display='flex';
+    toast('已清空');
+  };
+  ['depth','smooth','contrast','res','base'].forEach(id=>{
+    $(id).oninput=()=>{$('v'+id.charAt(0).toUpperCase()+id.slice(1)).textContent=$(id).value;
+      if(state.depth)buildRelief()};
+  });
+  $('invert').onchange=()=>state.depth&&buildRelief();
+  $('autoRotate').onchange=e=>controls.autoRotate=e.target.checked;
+  document.querySelectorAll('#matChips .chip').forEach(ch=>ch.onclick=()=>{
+    document.querySelectorAll('#matChips .chip').forEach(c=>c.classList.remove('on'));
+    ch.classList.add('on');state.material=ch.dataset.m;
+    if(relief){relief.material.dispose();relief.material=makeMaterial(state.material)}
+    if(baseMesh){baseMesh.material.dispose();baseMesh.material=makeMaterial(state.material)}
+  });
+  document.querySelectorAll('#lightChips .chip').forEach(ch=>ch.onclick=()=>{
+    document.querySelectorAll('#lightChips .chip').forEach(c=>c.classList.remove('on'));
+    ch.classList.add('on');state.light=ch.dataset.l;applyLight();
+  });
+  $('exportBtn').onclick=exportSTL;
+  $('saveBtn').onclick=()=>{
+    if(!state.img)return;
+    S.works.unshift({name:'浮雕 '+new Date().toLocaleString('zh-CN'),date:new Date().toLocaleDateString('zh-CN'),
+      thumb:state.img.src.slice(0,120000),params:readParams()});
+    if(S.works.length>12)S.works.pop();
+    save();renderGallery();toast('已存入作品库');
+  };
+}
+function applyLight(){
+  if(state.light==='front'){keyLight.position.set(120,160,220);fillLight.intensity=.5}
+  else if(state.light==='side'){keyLight.position.set(240,60,40);fillLight.intensity=.3}
+  else{keyLight.position.set(0,260,80);fillLight.intensity=.4}
+}
+
+/* ============ 启动 ============ */
+function boot(){
+  load();initThree();initUI();renderGallery();setFlow(0);
+  if(window.DEPTH_MODEL){
+    const m=DEPTH_MODEL.meta;
+    $('modelInfo').innerHTML='网络：<b>卷积自编码器</b>（从零训练）<br>'+
+      '测试 MAE：<b>'+m.mae+'</b> · 相关系数 <b>'+m.corr+'</b><br>'+
+      '训练轮数：'+m.epochs+' · 浏览器本地推理';
+  }else{
+    $('modelInfo').innerHTML='<span style="color:var(--red)">模型未加载</span><br>请确认 model_depth.js 存在';
+  }
+  // URL 自动演示：?demo=1 加载第一个（实心圆）；?demo=heart 指定图形
+  const p=new URLSearchParams(location.search);
+  const d=p.get('demo');
+  if(d){
+    setTimeout(()=>{
+      let el=null;
+      if(d==='1')el=$('demoShapes').querySelector('.ds');
+      else el=$('demoShapes').querySelector('[data-shape="'+d+'"]');
+      if(el)el.click(); else $('demoBtn').click();
+    },500);
+  }
+}
+boot();
+</script>
+</body>
+</html>

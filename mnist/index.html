@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'"><title>MNIST 手写数字识别</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(at 65% 30%,#202358,transparent 75%),#090b21;color:#fafbff;font:16px system-ui,sans-serif}main{display:grid;grid-template-columns:1fr 1fr;width:min(780px,94%);gap:clamp(18px,5vw,54px);align-items:center;padding:18px 0}canvas{display:block;width:100%;max-width: min(66vh,360px);aspect-ratio:1;margin:auto;touch-action:none;border-radius:18px;background:radial-gradient(#30334b 1px,transparent 1.5px) center/5% 5%,#050718;outline:1px solid #ffffff30;cursor:crosshair}.pad{position:relative}#tip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;color:#a7adc6}nav{display:flex;gap:12px;margin-top:16px}button{font:inherit;padding:9px 12px;border-radius:12px;border:0;cursor:pointer;flex:1;color:white;background:#ffffff19}button:hover{background:#ffffff35}#sample{background:#82f5d8;color:#0b2135}h2{font-size:1rem;font-weight:500;color:#afb7d8;margin:0}strong{font:700 clamp(52px,14vh,105px)/1.3 Arial;color:#88ffdf}#result{display:flex;align-items:center;gap:22px;margin-bottom:14px}#mini{width:72px;height:72px;image-rendering:pixelated;margin:0;border-radius:7px;cursor:default}p{font-size:.9rem;line-height:1.7;color:#adb4d0}section{display:grid;gap:12px}label{display:grid;grid-template-columns:20px auto 78px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}label span{text-align:right}i{background:#ffffff20;border-radius:12px;overflow:hidden;height:9px}b{display:block;height:100%;background:#8c8efa;transition:width .16s}label:first-child b{background:#70f5d6}
+@media(max-width:570px){main{grid-template-columns:1fr;padding:12px 6px;gap:14px;max-width:360px}canvas{width:min(55vw,220px)}nav{margin-top:9px}button{font-size:.9rem;padding:7px}#result{margin:0;gap:15px}#mini{width:46px;height:46px}strong{font-size:52px}section{gap:5px}article{display:grid;grid-template-columns:1fr 1fr;align-items:center}section,p{grid-column:span 2}p{margin:8px 0 0}}
+</style><main><div><div class="pad"><canvas id="board" width="280" height="280" aria-label="数字手写板"></canvas><span id="tip">在这里写一个数字</span></div><nav><button id="clear">清空画板</button><button id="sample">试个样本</button></nav></div>
+<article><h2>模型预测</h2><div id="result"><strong aria-live="polite">?</strong><canvas id="mini" width="28" height="28" aria-label="模型输入"></canvas></div><section></section><p>卷积神经网络从 28 × 28 的灰度图中识别数字。这里显示概率最高的三个结果，笔迹仅在本机处理。</p></article></main>
+<script src="data.js"></script><script src="model.js"></script><script>
+const $=s=>document.querySelector(s),c=$('#board'),ctx=c.getContext('2d'),mini=$('#mini'),m=mini.getContext('2d',{willReadFrequently:true});
+let writing=false,idx=0,timer;
+ctx.lineWidth=21;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';
+function update(pixels){
+ const rows=pixels?predict(pixels).slice(0,3):[];
+ $('strong').textContent=rows[0]?.i??'?';
+ $('section').innerHTML=[0,1,2].map(i=>{const v=rows[i],p=v?(100*v.p).toFixed(1):0;return '<label>'+(v?v.i:'–')+'<i><b style="width:'+p+'%"></b></i><span>'+(v?p+'%':'—')+'</span></label>'}).join('')
+}
+function blank(){clearTimeout(timer);ctx.clearRect(0,0,280,280);m.clearRect(0,0,28,28);$('#tip').hidden=false;update()}
+function read(){m.clearRect(0,0,28,28);m.imageSmoothingQuality='high';m.drawImage(c,0,0,28,28);const data=m.getImageData(0,0,28,28).data;update(Float32Array.from({length:784},(_,i)=>data[4*i+3]/255))}
+function ink(e,first){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*280/r.width,y=(e.clientY-r.top)*280/r.height;if(first){ctx.beginPath();ctx.moveTo(x+.01,y)}ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);clearTimeout(timer);timer=setTimeout(read,85)}
+let wasSample=false;
+c.onpointerdown=e=>{if(wasSample)blank();wasSample=false;writing=true;c.setPointerCapture(e.pointerId);$('#tip').hidden=true;ink(e,true)};
+c.onpointermove=e=>{if(writing)ink(e,false)};c.onlostpointercapture=()=>{writing=false;clearTimeout(timer);read()};
+$('#clear').onclick=blank;$('#sample').onclick=()=>{blank();$('#tip').hidden=true;wasSample=true;let px=ex.subarray(idx*784,idx*784+784);idx=(idx+1)%10;let img=m.createImageData(28,28);img.data.fill(255);px.forEach((v,i)=>img.data[4*i+3]=v);m.putImageData(img,0,0);ctx.drawImage(mini,0,0,280,280);update(Float32Array.from(px,x=>x/255))};blank();
+</script></html>

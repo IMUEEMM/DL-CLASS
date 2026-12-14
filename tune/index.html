@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TuneSeek · 展厅选曲体验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111017;color:#fff7e6;font:14px/1.48 -apple-system,Arial,"PingFang SC",sans-serif;--peach:#ffb682}main{display:grid;grid-template-columns:44% 56%;height:100dvh}
+header{display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;padding:clamp(18px,3.4vw,52px);background:center/cover url(night_drive.webp)}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#060511cc 0%,#100c1a15 44%,#100c1adb 78%,#090812fa 100%)}
+h1,h2,p{margin:0}h1{letter-spacing:-.055em;font-size:clamp(34px,5vw,76px);line-height:1}small,em,time{font:12px/1.5 ui-monospace,monospace;color:#d6caca}header small{display:block;color:var(--peach);margin:8px 0 12px;letter-spacing:2px}
+button,input,textarea{color:inherit;font:inherit;border:none}button{cursor:pointer;border-radius:20px;background:#ffffff14;padding:7px 13px}button:hover{background:#ffffff26}button[aria-pressed=true],form button,#show:not(:disabled){color:#29171b;background:var(--peach)}button:disabled{cursor:default;color:#c4bdbf}form{display:flex;background:#130f19df;border:1px solid #ffffff48;border-radius:12px;padding:6px;gap:4px;margin:14px 0 9px}input{background:transparent;min-width:0;padding:6px;flex:1}form button{border-radius:8px;font-weight:bold}nav{display:flex;flex-wrap:wrap;gap:6px}nav button{font-size:13px;padding:6px 11px;border:1px solid #ffffff3b}
+section{min-height:0;min-width:0;display:flex;flex-direction:column;padding:22px 5% 12px;background:linear-gradient(#251d2b,#14131a 60%)}.top,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:22px}#status{font-size:13px;color:#d9c9c8;margin:8px 0 13px;min-height:20px}article{flex:1;overflow:auto;min-height:0;scrollbar-color:#726370 transparent}
+.song{border-top:1px solid #ffffff16;display:grid;grid-template-columns:24px 1fr auto auto;align-items:center;gap:11px;padding:11px 2px}b{font-size:15px;display:block;line-height:1.4;overflow-wrap:anywhere}.song button{border-radius:50%;width:32px;height:32px;padding:0;font-size:21px;line-height:1}.song span{font-size:12px;color:#c7b9bd}footer{padding:9px 0;border-top:1px solid #ffffff22}footer small{max-width:75%}#reset{white-space:nowrap;font-size:12px}textarea{background:#06051260;padding:14px;width:100%;height:98%;resize:none;line-height:2;border-radius:9px}
+@media(max-width:670px){main{grid-template-columns:100%;grid-template-rows:auto 1fr}header{padding:14px 16px;background-position:50% 44%}header small{display:inline;font-size:10px;margin-left:12px;letter-spacing:1px}h1{display:inline;font-size:29px}form{margin:12px 0 7px;padding:4px}nav button{padding:5px 10px;font-size:12px}section{padding:12px 16px 0}h2{font-size:19px}.song{gap:7px}#status{margin:5px 0 8px}button{padding:7px 10px}input{font-size:16px}}
+@media(max-height:365px){main{grid-template-columns:43% 57%;grid-template-rows:100%}header{padding:12px}section{padding:10px 12px 0}header small{display:none}h1{font-size:26px}nav button{padding:4px 7px}}
+</style></head><body>
+<main><header><div><h1>TuneSeek</h1><small>音乐筛选 / 展厅体验版</small></div>
+<div><form><input aria-label="歌曲、歌手或场景" autocomplete="off" placeholder="想听什么？试试「开车」"><button>筛选</button></form>
+<nav><button>公路兜风</button><button>安静纯音乐</button><button>全部曲目</button></nav></div></header>
+<section><div class="top"><h2>公路兜风</h2><button id="show">我的歌单</button></div>
+<p id="status" aria-live="polite"></p><article></article>
+<footer><small>基于投稿的 28 首参考曲目和主题插画。仅演示选曲，不播放音频。</small><button id="reset">清空歌单</button></footer></section></main>
+<script src="tracks.js"></script><script>
+const $=s=>document.querySelector(s),art=$('article'),head=$('h2'),input=$('input'),statusLine=$('#status'),show=$('#show'),buttons=[...document.querySelectorAll('nav button')];
+let saved=new Set(),mode=0,query='',listing=false;
+function render(){
+ const search=query.toLowerCase(),list=tracks.filter((t,i)=> mode===0?t.road:mode===1?i>=13:mode===2?true:(t.title+' '+t.artist).toLowerCase().includes(search));
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode&&!listing));
+ $('header').style.backgroundImage='url('+['night_drive','rain_study','sunset_sea','sunset_sea'][mode]+'.webp)';
+ head.textContent=listing?'我的歌单':buttons[mode]?.textContent||'搜索结果';
+ show.textContent=listing?'返回曲库':'我的歌单 · '+saved.size;show.disabled=!listing&&!saved.size;
+ $('#reset').disabled=!saved.size;
+ statusLine.textContent=listing?'选中下方文字即可复制带走。':!list.length?'没找到匹配的曲目，试试歌名或「安静」。':list.length+' 首 · '+['来自原配方的正向参考曲目','按参考曲目手工分组，供体验','点 + 加入歌单，再点一次移除','按歌名和歌手匹配'][mode];
+ art.replaceChildren();
+ if(listing){let ta=document.createElement('textarea');ta.readOnly=true;ta.setAttribute('aria-label','歌单文本');ta.value=[...saved].map((t,i)=>(i+1)+'. '+t.title+' — '+t.artist).join('\n');ta.onclick=()=>ta.select();art.append(ta);return}
+ list.forEach((t,i)=>{
+   let row=document.createElement('div');row.className='song';row.innerHTML='<em></em><div><b></b><span></span></div><time></time><button></button>';
+   row.querySelector('em').textContent=String(i+1).padStart(2,0);row.querySelector('b').textContent=t.title;row.querySelector('span').textContent=t.artist;row.querySelector('time').textContent=Math.floor(t.seconds/60)+':'+String(t.seconds%60).padStart(2,0);
+   const btn=row.querySelector('button');function update(){let yes=saved.has(t);btn.textContent=yes?'✓':'+';btn.setAttribute('aria-pressed',yes);btn.setAttribute('aria-label',(yes?'移除 ':'加入 ')+t.title)}
+   btn.onclick=()=>{if(saved.has(t))saved.delete(t);else saved.add(t);update();show.textContent='我的歌单 · '+saved.size;show.disabled=$('#reset').disabled=!saved.size};
+   update();art.append(row)
+ })
+}
+function choose(i){mode=i;listing=false;if(i!==3)input.value='';render();art.scrollTop=0}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));$('form').onsubmit=e=>{e.preventDefault();query=input.value.trim();choose(!query?2:/纯音乐|睡|安静|舒缓|学习|无人声|放松|自习/.test(query)?1:/开车|驾驶|兜风|公路|运动|提神|动感/.test(query)?0:3)};
+show.onclick=()=>{listing=!listing;render()};$('#reset').onclick=()=>{saved.clear();listing=false;render()};render()
+</script></body></html>

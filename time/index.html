@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data: blob:;font-src 'self' data:;connect-src 'none';form-action 'none';base-uri 'none'">
+ <meta charset="utf-8"><script>
+ const exhibitionStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}})();
+ async function offlineRequest(u){if(window.archiveData?.[u])return new Response(JSON.stringify(window.archiveData[u]));throw new Error('展厅仅开放离线体验')}
+ document.addEventListener("click",e=>{const link=e.target.closest('a[href^="#"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView({behavior:'smooth'})}});
+ </script><script src="archive.js"></script><style>.input-area,#graph-btn,#mode-relationship,#mode-history,#mode-personal,#parallel-btn{display:none!important}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>历史事件时间线</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="splash-inner">
+      <span class="splash-seal" aria-hidden="true">史</span>
+      <div class="splash-chars" aria-label="以史为鉴">
+        <span class="sc">以</span><span class="sc">史</span><span class="sc">为</span><span class="sc">鉴</span>
+      </div>
+      <p class="splash-sub">读史明时序 · 观图知兴衰</p>
+      <button id="splash-enter" type="button" class="splash-enter">进入</button>
+    </div>
+  </div>
+  <header>
+    <span class="seal" id="header-seal" aria-hidden="true">史</span>
+    <h1 id="header-title">历史事件时间线</h1>
+    <p class="sub" id="header-sub">粘贴历史书章节 · 自动提取日期 · AI 总结事件 · 地图回放历史</p>
+    <div class="mode-switch" role="tablist" aria-label="模式切换">
+      <button id="mode-history" type="button" class="mode-btn active">历史时间线</button>
+      <button id="mode-personal" type="button" class="mode-btn">个人大事记</button>
+      <button id="mode-relationship" type="button" class="mode-btn">关系时间线</button>
+    </div>
+    <div class="ornament" aria-hidden="true"></div>
+  </header>
+
+  <div class="layout">
+  <main>
+    <section class="input-area">
+      <textarea id="chapter" spellcheck="false" placeholder="在此粘贴章节内容，例如：&#10;公元前221年，秦王嬴政灭六国，建立中国历史上第一个统一的中央集权国家。&#10;前210年，秦始皇东巡途中病逝于沙丘。&#10;前209年，陈胜、吴广在大泽乡起义。&#10;前207年，刘邦率军攻入咸阳，秦朝灭亡。"></textarea>
+      <div class="controls">
+        <button id="generate" type="button">生成时间线</button>
+        <button id="upload-btn" type="button" class="secondary">上传 PDF / TXT</button>
+        <input type="file" id="file-input" accept=".pdf,.txt,.md" hidden>
+        <span class="page-range" id="page-range">
+          默认年 <input type="number" id="default-year" min="1" placeholder="自动">
+          默认月 <input type="number" id="default-month" min="1" max="12" placeholder="—">
+        </span>
+        <button id="cancel" type="button" class="secondary" hidden>取消</button>
+        <label class="append-opt" id="append-opt"><input type="checkbox" id="append-mode"> 追加到现有时间线</label>
+        <span id="status" class="status" role="status"></span>
+      </div>
+    </section>
+
+    <section id="timeline-wrap" class="hidden">
+      <div class="toolbar">
+        <button id="export-text" type="button" hidden title="导出识别出的文字，下次直接上传即可">导出文字</button>
+        <button id="export-timeline" type="button" hidden title="导出按时间排序的事件清单">导出时间线</button>
+        <button id="geo-btn" type="button" hidden title="自动识别事件地名，标注到地图上">地图定位</button>
+        <button id="graph-btn" type="button" hidden title="AI 分析事件因果关系，生成关系网络图">关系图</button>
+        <button id="clear-timeline" type="button" hidden title="清空当前时间线">清空</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item">事件按时间排序 · 悬停查看总结 · 点击「编辑」可修改</span>
+      </div>
+      <div class="cat-legend" id="cat-legend"></div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section id="map-wrap" class="hidden">
+      <div class="map-head">
+        <h2 id="map-title">历史事件地图</h2>
+        <div class="map-filters">
+          <label>起始年 <input id="map-year-start" type="number" title="公元前年份填负数，如 -206"></label>
+          <label>结束年 <input id="map-year-end" type="number" title="公元前年份填负数，如 -206"></label>
+          <button id="map-zoom-in" type="button">放大</button>
+          <button id="map-zoom-out" type="button">缩小</button>
+          <button id="map-reset" type="button">复位</button>
+        </div>
+      </div>
+      <p class="map-hint">气泡数字＝该地事件数，点气泡查看该地全部事件；⚔️ 战争 · 👑 开国/登基。滚轮缩放、拖拽平移。公元前年份请用负数（如 -206）。</p>
+      <div class="map-frame">
+        <div id="map" class="map"></div>
+        <div id="map-era" class="map-era hidden">
+          <span id="map-era-tag" class="map-era-tag">汉</span>
+          <span id="map-era-date" class="map-era-date"></span>
+        </div>
+      </div>
+      <div class="map-play">
+        <button id="map-play" type="button">▶ 播放</button>
+        <button id="map-play-reset" type="button" class="secondary">重置</button>
+        <input id="map-play-slider" type="range" min="0" max="100" step="1" value="0">
+        <span id="map-play-year" class="map-play-year"></span>
+      </div>
+      <div id="map-play-caption" class="map-play-caption hidden"></div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <h3>时间线归档</h3>
+    <div class="archive-new">
+      <input id="archive-name" type="text" placeholder="归档名称，如「第一卷 第一章」">
+      <button id="archive-save" type="button">归档当前</button>
+    </div>
+    <div id="archive-list" class="archive-list"></div>
+    <p class="sidebar-hint">点归档名载入 · 每章归档后可随时切换</p>
+    <div class="preset-section" id="preset-section">
+      <h4>朝代时间线</h4>
+      <div class="preset-list">
+        <button id="preset-han" type="button" class="preset-btn">汉</button>
+        <button id="preset-tang" type="button" class="preset-btn">唐</button>
+        <button id="preset-song" type="button" class="preset-btn">宋</button>
+        <button id="preset-ming" type="button" class="preset-btn">明</button>
+        <button id="preset-qing" type="button" class="preset-btn">清</button>
+      </div>
+    </div>
+  </aside>
+  </div>
+
+  <div id="range-overlay" class="overlay hidden">
+    <div class="editor">
+      <h3>选择页码范围</h3>
+      <p id="range-file" class="range-file"></p>
+      <div class="range-row">
+        <label>起始页
+          <input id="range-start" type="number" min="1">
+        </label>
+        <label>结束页
+          <input id="range-end" type="number" min="1">
+        </label>
+      </div>
+      <div class="editor-actions">
+        <button id="range-confirm" type="button">生成时间线</button>
+        <button id="range-cancel" type="button" class="secondary">取消</button>
+      </div>
+      <span id="range-error" class="status"></span>
+    </div>
+  </div>
+
+  <div id="map-detail-overlay" class="overlay hidden">
+    <div class="editor map-detail">
+      <h3 id="map-detail-title">该地点事件</h3>
+      <div id="map-detail-list" class="map-detail-list"></div>
+      <div class="editor-actions">
+        <button id="map-detail-close" type="button" class="secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="graph-overlay" class="overlay hidden">
+    <div class="graph-panel">
+      <div class="graph-head">
+        <h3>事件因果图</h3>
+        <span id="graph-status" class="status"></span>
+        <button id="graph-close" type="button" class="secondary">关闭</button>
+      </div>
+      <div class="graph-hint">节点＝事件（按分类着色）· 箭头＝前因后果 · 点击节点看它的前因与后果 · 滚轮缩放 / 拖拽平移</div>
+      <div class="graph-body">
+        <div id="graph" class="graph-canvas"></div>
+        <div id="graph-detail" class="graph-detail hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="parallel-overlay" class="overlay hidden">
+    <div class="graph-panel parallel-panel">
+      <div class="graph-head">
+        <h3>平行时间线 · 彩蛋</h3>
+        <span id="parallel-status" class="status"></span>
+        <button id="parallel-close" type="button" class="secondary">关闭</button>
+      </div>
+      <div class="graph-hint">假设改写某条事件，像写小说一样大胆推演另一条历史——改写点之前不变，之后天马行空</div>
+      <div class="parallel-body">
+        <div class="parallel-form">
+          <label>改写哪条事件
+            <select id="parallel-event"></select>
+          </label>
+          <label>改成怎样（描述你的假设）
+            <input id="parallel-change" type="text" placeholder="例如：项羽在鸿门宴上杀了刘邦">
+          </label>
+          <button id="parallel-generate" type="button">生成平行时间线</button>
+        </div>
+        <div id="parallel-result" class="parallel-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="editor-overlay" class="overlay hidden">
+    <div class="editor">
+      <h3>编辑事件</h3>
+      <label>日期
+        <input id="edit-date" type="text" placeholder="如 1932年1月28日 或 19世纪中叶">
+      </label>
+      <label>标题
+        <input id="edit-title" type="text">
+      </label>
+      <label>总结
+        <textarea id="edit-summary" rows="3"></textarea>
+      </label>
+      <div class="editor-actions">
+        <button id="edit-save" type="button">保存</button>
+        <button id="edit-cancel" type="button" class="secondary">取消</button>
+        <button id="edit-delete" type="button" class="secondary">删除此事件</button>
+      </div>
+      <span id="edit-error" class="status"></span>
+    </div>
+  </div>
+
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="editor confirm-dialog">
+      <h3 id="confirm-title">确认</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="editor-actions">
+        <button id="confirm-ok" type="button">确定</button>
+        <button id="confirm-cancel" type="button" class="secondary">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="app.js"></script>
+<script>document.getElementById('header-sub').textContent='选择朝代，沿着时间线与地图追踪历史事件';loadPreset('tang')</script></body>
+</html>

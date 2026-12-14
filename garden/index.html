@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微习惯花园 · Micro Habit Garden</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">🌱</span>
+      <div class="brand-text">
+        <h1>微习惯花园</h1>
+        <p>把每天的小事，种成一座花园</p>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab is-active" data-view="garden"><span>🌿</span>花园</button>
+      <button class="tab" data-view="room"><span>🛋️</span>房间</button>
+      <button class="tab" data-view="habits"><span>📋</span>习惯</button>
+      <button class="tab" data-view="shop"><span>🎁</span>商店</button>
+    </nav>
+
+    <div class="points-pill" id="pointsPill" title="可用积分">
+      <span class="coin">✦</span>
+      <span id="pointsVal">0</span>
+      <span class="pts-label">积分</span>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= 花园 ================= -->
+    <section class="view is-active" id="view-garden">
+      <div class="scene-card">
+        <div class="scene" id="gardenScene">
+                    <svg id="gardenSvg" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="微习惯花园场景">
+            <defs>
+              <!-- 天空 -->
+              <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7ba7c9"/>
+                <stop offset="45%" stop-color="#b6d2dd"/>
+                <stop offset="78%" stop-color="#e0e2d0"/>
+                <stop offset="100%" stop-color="#f0e4c6"/>
+              </linearGradient>
+              <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5c76a8"/>
+                <stop offset="42%" stop-color="#c79ba8"/>
+                <stop offset="74%" stop-color="#f2c096"/>
+                <stop offset="100%" stop-color="#ffe2c0"/>
+              </linearGradient>
+              <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5b6d9c"/>
+                <stop offset="40%" stop-color="#c98a86"/>
+                <stop offset="72%" stop-color="#f0ab72"/>
+                <stop offset="100%" stop-color="#ffd6a0"/>
+              </linearGradient>
+              <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#131a33"/>
+                <stop offset="55%" stop-color="#2b3559"/>
+                <stop offset="100%" stop-color="#5c6280"/>
+              </linearGradient>
+
+              <!-- 草地 -->
+              <linearGradient id="grassG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8fae5c"/>
+                <stop offset="35%" stop-color="#79994a"/>
+                <stop offset="100%" stop-color="#557a37"/>
+              </linearGradient>
+              <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#455f3c"/>
+                <stop offset="100%" stop-color="#2b3f2b"/>
+              </linearGradient>
+
+              <!-- 远山 -->
+              <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a9c0be"/>
+                <stop offset="100%" stop-color="#8fa8a6"/>
+              </linearGradient>
+              <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#86a56b"/>
+                <stop offset="100%" stop-color="#6b8c53"/>
+              </linearGradient>
+
+              <!-- 材质 -->
+              <linearGradient id="barkG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#5d4330"/>
+                <stop offset="35%" stop-color="#8a6a4c"/>
+                <stop offset="70%" stop-color="#75563c"/>
+                <stop offset="100%" stop-color="#4e3728"/>
+              </linearGradient>
+              <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a5794e"/>
+                <stop offset="100%" stop-color="#7b5433"/>
+              </linearGradient>
+              <linearGradient id="woodL" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c69a6c"/>
+                <stop offset="55%" stop-color="#b0824f"/>
+                <stop offset="100%" stop-color="#8e6238"/>
+              </linearGradient>
+              <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b06a52"/>
+                <stop offset="100%" stop-color="#8a4c3a"/>
+              </linearGradient>
+              <linearGradient id="stoneG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d6d0c2"/>
+                <stop offset="55%" stop-color="#bdb6a7"/>
+                <stop offset="100%" stop-color="#9a9485"/>
+              </linearGradient>
+              <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6f5540"/>
+                <stop offset="100%" stop-color="#4a3527"/>
+              </linearGradient>
+              <linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9cc6d4"/>
+                <stop offset="45%" stop-color="#6398ad"/>
+                <stop offset="100%" stop-color="#3f7489"/>
+              </linearGradient>
+              <linearGradient id="pathG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d8c9ac"/>
+                <stop offset="100%" stop-color="#bda98a"/>
+              </linearGradient>
+
+              <!-- 树冠 -->
+              <radialGradient id="leafG" cx="62%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#a9cf78"/>
+                <stop offset="45%" stop-color="#79a44e"/>
+                <stop offset="100%" stop-color="#41682f"/>
+              </radialGradient>
+
+              <!-- 光 -->
+              <linearGradient id="groundVig" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2f4a26" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#2f4a26" stop-opacity=".3"/>
+              </linearGradient>
+              <radialGradient id="glowG">
+                <stop offset="0%" stop-color="#ffe9a3" stop-opacity=".95"/>
+                <stop offset="100%" stop-color="#ffe9a3" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="sunHalo">
+                <stop offset="0%" stop-color="#fff8de" stop-opacity=".95"/>
+                <stop offset="40%" stop-color="#ffeab0" stop-opacity=".45"/>
+                <stop offset="100%" stop-color="#ffeab0" stop-opacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="meteorGrad" x1="1" y1="0" x2="0" y2="0">
+                <stop offset="0%" stop-color="#fffdf0" stop-opacity=".95"/>
+                <stop offset="55%" stop-color="#fff6c8" stop-opacity=".45"/>
+                <stop offset="100%" stop-color="#fff6c8" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="shadowG">
+                <stop offset="0%" stop-color="#16260f" stop-opacity=".55"/>
+                <stop offset="45%" stop-color="#16260f" stop-opacity=".32"/>
+                <stop offset="100%" stop-color="#16260f" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="cloudG">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="60%" stop-color="#ffffff" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+
+              <pattern id="grassTex" width="124" height="124" patternUnits="userSpaceOnUse">
+                <image href="assets/grass.jpg" x="0" y="0" width="124" height="124" preserveAspectRatio="none" style="filter:saturate(.95)"/>
+              </pattern>
+              <pattern id="woodTexG" width="92" height="44" patternUnits="userSpaceOnUse">
+                <image href="assets/wood.jpg" x="0" y="0" width="92" height="44" preserveAspectRatio="none" style="filter:saturate(.85) brightness(.95)"/>
+              </pattern>
+              <pattern id="leafLit" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/leaf_lit.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="leafShade2" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/leaf_dark.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="blossomLit" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/blossom_lit.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="blossomShade" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/blossom_dark.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="leafTex" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/leaf_mid.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="leafTexPink" width="48" height="48" patternUnits="userSpaceOnUse">
+                <image href="assets/blossom.jpg" x="0" y="0" width="48" height="48" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="bladeP" width="26" height="22" patternUnits="userSpaceOnUse">
+                <g stroke="#4e6f33" stroke-width="1.5" stroke-linecap="round" fill="none">
+                  <path d="M4 20 q1 -7 3 -11"/>
+                  <path d="M9 21 q0 -6 -2 -10"/>
+                  <path d="M17 19 q1 -6 3 -9"/>
+                  <path d="M21 21 q-1 -5 -3 -8"/>
+                </g>
+                <g stroke="#a9c87c" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".7">
+                  <path d="M13 21 q1 -6 3 -9"/>
+                  <path d="M24 22 q0 -5 -2 -8"/>
+                </g>
+              </pattern>
+              <pattern id="fenceP" width="42" height="70" patternUnits="userSpaceOnUse">
+                <rect x="12" y="6" width="15" height="64" rx="3" fill="url(#woodL)"/>
+                <rect x="12" y="2" width="15" height="9" rx="4" fill="#8e6238"/>
+              </pattern>
+                          <pattern id="stoneTex" width="68" height="68" patternUnits="userSpaceOnUse">
+                <image href="assets/stone.jpg" x="0" y="0" width="68" height="68" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="soilTex" width="78" height="78" patternUnits="userSpaceOnUse">
+                <image href="assets/soil.jpg" x="0" y="0" width="78" height="78" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="featherTex" width="30" height="30" patternUnits="userSpaceOnUse">
+                <image href="assets/feather.jpg" x="0" y="0" width="30" height="30" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="furTexG" width="34" height="34" patternUnits="userSpaceOnUse">
+                <image href="assets/fur.jpg" x="0" y="0" width="34" height="34" preserveAspectRatio="none"/>
+              </pattern>
+</defs>
+
+            <!-- ============ 天空 ============ -->
+            <rect class="sky-rect" x="0" y="0" width="960" height="560" fill="url(#skyDay)"/>
+
+            <g id="stars" class="night-only" fill="#fdf8e3">
+              <circle class="twinkle" cx="90" cy="52" r="1.9"/>
+              <circle class="twinkle d2" cx="178" cy="104" r="1.4"/>
+              <circle cx="268" cy="44" r="1.7"/><circle cx="352" cy="92" r="1.2"/>
+              <circle class="twinkle d3" cx="446" cy="36" r="1.5"/>
+              <circle class="twinkle" cx="536" cy="84" r="1.3"/>
+              <circle cx="628" cy="42" r="1.8"/><circle cx="700" cy="112" r="1.1"/>
+              <circle cx="872" cy="142" r="1.4"/><circle cx="912" cy="62" r="1.7"/>
+              <circle cx="52" cy="140" r="1.2"/><circle cx="500" cy="146" r="1"/>
+              <circle cx="330" cy="150" r="1.3"/><circle cx="760" cy="40" r="1.2"/>
+            </g>
+            <g id="moonGroup" class="night-only">
+              <circle cx="772" cy="96" r="80" fill="url(#glowG)" opacity=".55"/>
+              <circle cx="772" cy="96" r="30" fill="#f7f1d9"/>
+              <circle cx="762" cy="88" r="5" fill="#e6dfc4" opacity=".8"/>
+              <circle cx="782" cy="106" r="7" fill="#e6dfc4" opacity=".7"/>
+              <circle cx="778" cy="86" r="3" fill="#e6dfc4" opacity=".6"/>
+            </g>
+
+            <!-- 太阳 -->
+            <g id="sunGroup" class="day-only">
+              <circle cx="762" cy="112" r="150" fill="url(#sunHalo)"/>
+              <circle cx="762" cy="112" r="32" fill="#fff4c9"/>
+              <circle cx="762" cy="112" r="26" fill="#fffdf0"/>
+            </g>
+
+            <!-- 高空卷云 -->
+            <g class="day-only cloud c3" fill="url(#cloudG)" opacity=".55">
+              <ellipse cx="70" cy="196" rx="34" ry="12"/>
+              <ellipse cx="96" cy="202" rx="24" ry="9"/>
+            </g>
+            <g class="day-only cloud c4" fill="url(#cloudG)" opacity=".5">
+              <ellipse cx="860" cy="212" rx="42" ry="13"/>
+              <ellipse cx="888" cy="218" rx="26" ry="9"/>
+            </g>
+            <g class="day-only cloud c5" fill="url(#cloudG)" opacity=".45">
+              <ellipse cx="404" cy="196" rx="30" ry="10"/>
+              <ellipse cx="424" cy="201" rx="20" ry="7"/>
+            </g>
+
+            <g class="day-only cirrus" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".22">
+              <path d="M120 150 C 180 142 240 154 300 146"/>
+              <path d="M340 168 C 400 160 452 172 508 164"/>
+              <path d="M620 142 C 676 134 726 146 780 138"/>
+            </g>
+
+            <!-- 云 -->
+            <g class="day-only cloud c1" fill="url(#cloudG)">
+              <ellipse cx="176" cy="86" rx="74" ry="26"/>
+              <ellipse cx="224" cy="96" rx="52" ry="20"/>
+              <ellipse cx="130" cy="96" rx="46" ry="17"/>
+              <ellipse cx="192" cy="70" rx="46" ry="24"/>
+            </g>
+            <g class="day-only cloud c2" fill="url(#cloudG)" opacity=".85">
+              <ellipse cx="520" cy="58" rx="58" ry="19"/>
+              <ellipse cx="562" cy="68" rx="40" ry="15"/>
+              <ellipse cx="486" cy="68" rx="32" ry="12"/>
+            </g>
+
+            <!-- 远处的飞鸟（V 字队形） -->
+            <g class="day-only" opacity=".55">
+              <g transform="translate(286,132)">
+                <g class="birdflight" stroke="#5d6f7c" stroke-width="2.2" fill="none" stroke-linecap="round">
+                  <path d="M0 0 q6 -5 12 0 q6 -5 12 0"/>
+                  <path d="M-26 14 q5 -4 10 0 q5 -4 10 0"/>
+                  <path d="M-50 6 q5 -4 10 0 q5 -4 10 0"/>
+                  <path d="M22 -16 q5 -4 10 0 q5 -4 10 0"/>
+                  <path d="M46 -8 q4 -3 8 0 q4 -3 8 0"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- 热气球 -->
+            <g class="day-only">
+              <g transform="translate(636,128)">
+                <g class="balloon">
+                  <path d="M0 -34 C -16 -34 -21 -14 -21 -4 C -21 8 -10 16 0 22 C 10 16 21 8 21 -4 C 21 -14 16 -34 0 -34 Z" fill="#e08b6f"/>
+                  <path d="M0 -34 C -6 -34 -9 -12 -9 22 L-2 24 C -3 -4 -2 -26 0 -34 Z" fill="#f6d9a8"/>
+                  <path d="M0 -34 C 6 -34 9 -12 9 22 L2 24 C 3 -4 2 -26 0 -34 Z" fill="#c96a52"/>
+                  <path d="M-14 18 L-8 26 M14 18 L8 26" stroke="#8a6a4a" stroke-width="1.6"/>
+                  <rect x="-7" y="24" width="14" height="9" rx="2" fill="#a97a4e"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- ============ 远景 ============ -->
+            <path class="hill-back" d="M0 332 C 90 300 168 318 252 322 C 340 326 404 296 486 302 C 574 308 640 288 724 300 C 812 312 890 292 960 306 L960 344 L0 344 Z" fill="url(#hillFar)" opacity=".9"/>
+            <path class="hill-front" d="M0 344 C 96 320 170 340 262 342 C 356 344 428 322 512 330 C 600 338 672 316 758 330 C 838 342 902 330 960 338 L960 352 L0 352 Z" fill="url(#hillMid)" opacity=".85"/>
+
+            <!-- 远处树线 -->
+            <g class="treeline" fill="#4f6f45" opacity=".55">
+              <ellipse cx="60" cy="342" rx="46" ry="18"/><ellipse cx="96" cy="346" rx="34" ry="14"/>
+              <ellipse cx="360" cy="344" rx="40" ry="15"/><ellipse cx="398" cy="347" rx="30" ry="12"/>
+              <ellipse cx="700" cy="342" rx="44" ry="17"/><ellipse cx="742" cy="346" rx="32" ry="13"/>
+              <ellipse cx="906" cy="344" rx="38" ry="15"/>
+            </g>
+
+            <!-- ============ 栅栏 ============ -->
+            <g class="fence">
+              <ellipse class="cast-shadow" cx="480" cy="356" rx="500" ry="10" fill="url(#shadowG)"/>
+              <rect x="0" y="322" width="960" height="62" fill="url(#fenceP)" opacity=".96"/>
+              <rect x="0" y="330" width="960" height="8" fill="#9a6f45" opacity=".55"/>
+              <rect x="0" y="356" width="960" height="8" fill="#9a6f45" opacity=".45"/>
+            </g>
+
+            <!-- ============ 地面 ============ -->
+            <rect class="ground-rect" x="0" y="344" width="960" height="216" fill="url(#grassG)"/>
+            <rect class="tex grass-tex" x="0" y="344" width="960" height="216" fill="url(#grassTex)" opacity=".58"/>
+            <rect x="0" y="344" width="960" height="216" fill="#7ea24f" opacity=".2" style="mix-blend-mode:multiply" pointer-events="none"/>
+            <g class="ground-tex">
+              <ellipse cx="300" cy="392" rx="360" ry="70" fill="#a8c77c" opacity=".22"/>
+              <ellipse cx="760" cy="430" rx="300" ry="90" fill="#c3d99a" opacity=".16"/>
+              <ellipse cx="520" cy="500" rx="420" ry="110" fill="#5f8340" opacity=".16"/>
+              <ellipse cx="150" cy="530" rx="260" ry="80" fill="#4f7034" opacity=".16"/>
+            </g>
+            <rect x="0" y="440" width="960" height="120" fill="url(#groundVig)" pointer-events="none"/>
+            <g class="grass-fine" stroke="#4b6b34" stroke-width="1.4" opacity=".28" stroke-linecap="round">
+              <path d="M120 540 q2 -10 -1 -15 M128 542 q1 -9 4 -13 M112 542 q-4 -8 -3 -12"/>
+              <path d="M500 552 q2 -10 -1 -15 M508 554 q1 -9 4 -13 M492 554 q-4 -8 -3 -12"/>
+              <path d="M700 520 q2 -10 -1 -15 M708 522 q1 -9 4 -13 M692 522 q-4 -8 -3 -12"/>
+              <path d="M860 546 q2 -10 -1 -15 M868 548 q1 -9 4 -13 M852 548 q-4 -8 -3 -12"/>
+            </g>
+
+            <!-- 小径 -->
+            <g class="path-group">
+              <!-- 小径从画面下缘通向喷泉脚下，圆头端点收在喷泉基座后面 -->
+              <path d="M366 560 C 390 516 452 492 460 458 C 468 432 456 420 454 410" stroke="#3f5c2c" stroke-width="66" fill="none" stroke-linecap="round" opacity=".16"/>
+              <path d="M366 560 C 390 516 452 492 460 458 C 468 432 456 420 454 410" stroke="url(#pathG)" stroke-width="58" fill="none" stroke-linecap="round"/>
+              <path d="M366 560 C 390 516 452 492 460 458 C 468 432 456 420 454 410" stroke="#efe6d2" stroke-width="58" fill="none" stroke-linecap="round" opacity=".18"/>
+              <g fill="#a48f6e" opacity=".4">
+                <ellipse cx="376" cy="538" rx="15" ry="5.5"/>
+                <ellipse cx="416" cy="496" rx="12" ry="4.6"/>
+                <ellipse cx="450" cy="460" rx="10" ry="3.8"/>
+                <ellipse cx="456" cy="424" rx="8" ry="3.2"/>
+              </g>
+            </g>
+
+            <!-- 背景草簇 / 石头 / 蘑菇 -->
+            <g class="ambient">
+              <g stroke="#4b6b34" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75">
+                <path d="M56 476 q3 -18 -2 -26 M66 478 q1 -16 7 -24 M46 478 q-7 -13 -5 -21"/>
+                <path d="M268 516 q3 -18 -2 -26 M278 518 q1 -16 7 -24 M258 518 q-7 -13 -5 -21"/>
+                <path d="M596 462 q3 -18 -2 -26 M606 464 q1 -16 7 -24 M586 464 q-7 -13 -5 -21"/>
+                <path d="M884 532 q3 -16 -2 -24 M894 534 q1 -14 7 -22 M874 534 q-7 -12 -5 -19"/>
+                <path d="M742 548 q3 -16 -2 -24 M752 550 q1 -14 7 -22"/>
+                <path d="M330 400 q2 -14 -1 -20 M338 402 q1 -12 5 -18"/>
+              </g>
+              <g>
+                <ellipse cx="40" cy="416" rx="48" ry="26" fill="#4a6b34"/>
+                <ellipse cx="76" cy="422" rx="36" ry="20" fill="#5a7d3e"/>
+                <ellipse cx="14" cy="424" rx="32" ry="18" fill="#436029"/>
+                <ellipse cx="52" cy="404" rx="26" ry="16" fill="#6b9048" opacity=".7"/>
+              </g>
+              <g>
+                <ellipse cx="918" cy="410" rx="42" ry="22" fill="#4a6b34"/>
+                <ellipse cx="886" cy="416" rx="30" ry="17" fill="#5a7d3e"/>
+                <ellipse cx="942" cy="418" rx="24" ry="14" fill="#436029"/>
+                <ellipse cx="912" cy="400" rx="22" ry="13" fill="#6b9048" opacity=".65"/>
+              </g>
+              <g transform="translate(238,440)">
+                <ellipse cx="0" cy="2" rx="14" ry="4" fill="#2f4a26" opacity=".3"/>
+                <rect x="-4" y="-10" width="8" height="12" rx="3" fill="#efe2cb"/>
+                <path d="M-15 -8 C -12 -22 12 -22 15 -8 Z" fill="#c9685a"/>
+                <circle cx="-6" cy="-13" r="1.8" fill="#fff" opacity=".85"/>
+                <circle cx="5" cy="-15" r="1.4" fill="#fff" opacity=".85"/>
+              </g>
+              <g transform="translate(262,448) scale(.72)">
+                <rect x="-4" y="-10" width="8" height="12" rx="3" fill="#efe2cb"/>
+                <path d="M-13 -8 C -10 -21 10 -21 13 -8 Z" fill="#c9685a"/>
+              </g>
+              <ellipse cx="324" cy="470" rx="15" ry="7" fill="#b3ab99"/>
+              <ellipse cx="340" cy="476" rx="9" ry="5" fill="#c8c0ad"/>
+              <ellipse cx="556" cy="430" rx="12" ry="6" fill="#b3ab99"/>
+              <g class="farbirds" stroke="#5f6f78" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".45">
+                <path d="M540 96 q7 -5 14 0 q7 -5 14 0"/>
+                <path d="M492 122 q6 -4 12 0 q6 -4 12 0"/>
+              </g>
+            </g>
+
+            <!-- ============ 可拖拽装饰层 ============ -->
+                        <g id="gardenItems">
+              <!-- 大树 -->
+              <g class="obj tree" data-item="tree" transform="translate(140,400)">
+                <ellipse class="cast-shadow" cx="-12" cy="3" rx="76" ry="17" fill="url(#shadowG)"/>
+                <path d="M-22 2 C -18 -30 -14 -66 -11 -100 L 11 -100 C 14 -66 18 -30 22 2 Z" fill="url(#barkG)"/>
+                <path d="M-22 2 C -14 4 14 4 22 2 C 16 8 -16 8 -22 2 Z" fill="#3b2a1d" opacity=".55"/>
+                <path d="M-8 0 C -7 -38 -6 -68 -5 -98 L -1 -98 C 0 -68 1 -38 2 0 Z" fill="#c4a077" opacity=".35"/>
+                <path d="M-3 -76 C -19 -90 -33 -102 -45 -116" stroke="url(#barkG)" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <g stroke="#4a3325" stroke-width="1.6" opacity=".28" stroke-linecap="round" fill="none">
+                  <path d="M-9 -8 C -8 -34 -7 -60 -6 -84"/>
+                  <path d="M6 -14 C 7 -38 8 -62 8 -86"/>
+                  <path d="M-12 0 C -13 -6 -13 -12 -13 -18"/>
+                </g>
+                <path d="M3 -90 C 17 -102 27 -112 35 -124" stroke="url(#barkG)" stroke-width="9" fill="none" stroke-linecap="round"/>
+                                <g class="canopy">
+                  <g class="crown-core" fill="url(#leafShade2)"><path d="M76.7,-176.0 C75.4,-155.1 92.3,-140.9 80.6,-125.8 C68.8,-110.7 41.2,-99.9 17.9,-100.6 C-5.4,-101.4 -9.8,-120.6 -36.1,-129.5 C-62.5,-138.5 -101.3,-130.6 -113.8,-145.2 C-126.3,-159.9 -113.9,-186.8 -98.7,-202.7 C-83.6,-218.6 -61.9,-212.9 -38.0,-224.9 C-14.1,-237.0 -4.3,-262.0 20.7,-263.0 C45.6,-264.1 75.6,-247.5 86.8,-230.1 C98.0,-212.7 77.9,-196.9 76.7,-176.0 Z"/></g>
+                  <g class="wind w1">
+                    <path d="M-93.6,-244.2 C-92.7,-249.5 -87.2,-251.1 -83.2,-256.8 C-79.1,-262.6 -80.2,-269.9 -73.2,-273.0 C-66.3,-276.1 -55.9,-274.0 -48.2,-272.4 C-40.5,-270.7 -40.3,-268.4 -34.7,-264.7 C-29.0,-261.1 -18.8,-258.9 -19.9,-254.0 C-21.1,-249.2 -32.1,-243.7 -40.4,-240.5 C-48.8,-237.3 -52.1,-240.0 -61.6,-237.9 C-71.0,-235.9 -81.2,-229.1 -87.7,-230.4 C-94.1,-231.6 -94.5,-238.9 -93.6,-244.2 Z" fill="url(#leafLit)"/>
+                    <path d="M-55.7,-226.3 C-62.4,-223.3 -61.3,-215.2 -67.9,-215.3 C-74.5,-215.4 -84.3,-219.9 -88.8,-226.8 C-93.3,-233.8 -89.0,-241.3 -90.2,-250.0 C-91.4,-258.7 -96.4,-264.0 -94.8,-270.4 C-93.2,-276.9 -88.2,-283.5 -82.2,-282.3 C-76.3,-281.2 -72.3,-269.9 -65.0,-264.7 C-57.6,-259.4 -51.6,-263.1 -45.5,-256.2 C-39.4,-249.3 -32.4,-236.0 -34.5,-230.0 C-36.5,-224.0 -49.0,-229.2 -55.7,-226.3 Z" fill="url(#leafTex)"/>
+                    <path d="M13.9,-242.9 C12.1,-237.3 -7.5,-235.8 -17.3,-231.9 C-27.2,-228.0 -25.9,-225.7 -35.3,-223.6 C-44.6,-221.6 -56.0,-218.8 -64.2,-221.7 C-72.4,-224.6 -72.6,-231.5 -76.1,-238.2 C-79.5,-244.9 -83.2,-247.9 -81.5,-255.2 C-79.7,-262.6 -77.1,-272.7 -67.5,-274.9 C-57.9,-277.1 -45.3,-269.4 -33.6,-266.3 C-21.8,-263.3 -18.0,-264.4 -8.5,-259.7 C1.0,-255.1 15.7,-248.5 13.9,-242.9 Z" fill="url(#leafLit)"/>
+                    <path d="M-129.9,-200.1 C-130.4,-207.1 -121.3,-212.6 -115.8,-220.0 C-110.3,-227.4 -110.3,-232.8 -102.4,-237.2 C-94.6,-241.5 -84.6,-243.1 -76.7,-241.6 C-68.8,-240.1 -69.0,-234.5 -63.0,-229.5 C-57.0,-224.5 -47.0,-223.0 -46.8,-216.6 C-46.5,-210.2 -53.8,-201.5 -61.8,-197.5 C-69.8,-193.6 -76.3,-199.4 -86.6,-196.9 C-96.9,-194.5 -104.7,-184.5 -113.4,-185.1 C-122.0,-185.7 -129.4,-193.2 -129.9,-200.1 Z" fill="url(#leafTex)"/>
+                    <path d="M-92.8,-164.0 C-97.9,-165.9 -100.2,-172.9 -100.5,-180.7 C-100.7,-188.5 -96.9,-193.2 -93.9,-203.1 C-90.9,-212.9 -91.0,-223.6 -85.4,-229.7 C-79.8,-235.9 -71.1,-236.1 -65.9,-233.9 C-60.7,-231.6 -63.1,-223.7 -59.2,-218.6 C-55.4,-213.4 -46.6,-214.7 -46.7,-208.0 C-46.7,-201.4 -53.9,-192.5 -59.5,-185.2 C-65.2,-177.8 -68.2,-175.4 -74.8,-171.2 C-81.5,-167.0 -87.7,-162.2 -92.8,-164.0 Z" fill="url(#leafShade2)"/>
+                    <path d="M-45.9,-159.2 C-52.7,-157.6 -54.5,-159.4 -62.5,-160.3 C-70.5,-161.1 -77.9,-157.2 -85.7,-163.4 C-93.5,-169.7 -99.2,-182.5 -101.7,-191.6 C-104.1,-200.7 -98.8,-201.1 -97.7,-209.0 C-96.6,-216.9 -101.5,-229.5 -96.1,-231.1 C-90.6,-232.6 -79.0,-223.8 -70.4,-216.7 C-61.8,-209.7 -61.4,-205.4 -53.0,-195.7 C-44.7,-186.0 -30.0,-175.6 -28.6,-168.3 C-27.2,-161.0 -39.1,-160.8 -45.9,-159.2 Z" fill="url(#leafTex)"/>
+                    <path d="M2.8,-142.0 C-1.9,-136.1 -18.7,-142.3 -31.4,-144.5 C-44.1,-146.6 -49.0,-146.6 -60.8,-152.8 C-72.6,-158.9 -83.8,-165.6 -90.3,-175.2 C-96.8,-184.9 -95.0,-192.7 -93.2,-201.1 C-91.5,-209.5 -89.0,-211.6 -81.7,-217.3 C-74.5,-223.0 -67.4,-233.8 -56.9,-229.8 C-46.5,-225.8 -39.2,-208.3 -29.4,-197.1 C-19.5,-185.9 -14.1,-184.8 -7.7,-173.7 C-1.3,-162.7 7.6,-147.8 2.8,-142.0 Z" fill="url(#leafTex)"/>
+                    <path d="M-79.3,-134.5 C-83.9,-130.3 -93.5,-135.9 -99.7,-142.9 C-105.9,-150.0 -106.3,-159.0 -110.1,-169.6 C-113.9,-180.2 -118.9,-186.4 -118.8,-195.9 C-118.7,-205.3 -115.0,-214.9 -109.7,-216.8 C-104.4,-218.7 -99.6,-206.6 -92.2,-205.4 C-84.7,-204.2 -78.2,-215.8 -72.5,-210.7 C-66.9,-205.6 -63.0,-189.3 -63.8,-180.0 C-64.6,-170.6 -73.4,-173.2 -76.5,-164.1 C-79.6,-155.0 -74.6,-138.8 -79.3,-134.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-75.7,-137.7 C-80.7,-133.0 -90.2,-133.7 -97.3,-139.1 C-104.4,-144.5 -106.6,-154.9 -111.2,-164.7 C-115.8,-174.4 -118.5,-177.5 -120.4,-187.8 C-122.3,-198.2 -125.3,-212.6 -120.8,-216.6 C-116.2,-220.5 -106.2,-209.1 -97.7,-207.6 C-89.1,-206.1 -84.8,-213.9 -78.2,-208.9 C-71.6,-203.9 -65.7,-192.0 -64.5,-182.7 C-63.3,-173.4 -70.1,-171.6 -72.4,-162.6 C-74.6,-153.6 -70.7,-142.4 -75.7,-137.7 Z" fill="url(#leafShade2)"/>
+                  </g>
+                  <g class="wind w2">
+                    <path d="M-33.5,-233.4 C-38.4,-235.4 -44.5,-232.1 -47.0,-237.7 C-49.5,-243.3 -50.2,-254.2 -46.1,-261.2 C-41.9,-268.2 -33.3,-266.6 -26.4,-272.5 C-19.5,-278.3 -17.5,-287.7 -11.6,-290.3 C-5.7,-292.9 1.4,-291.2 3.2,-285.5 C4.9,-279.8 -0.5,-270.3 -2.8,-261.9 C-5.0,-253.4 -4.3,-250.1 -8.2,-243.3 C-12.1,-236.4 -17.2,-229.7 -22.3,-227.8 C-27.3,-225.8 -28.5,-231.4 -33.5,-233.4 Z" fill="url(#leafLit)"/>
+                    <path d="M17.1,-233.7 C16.7,-228.6 9.5,-225.0 1.2,-224.4 C-7.1,-223.8 -14.5,-228.2 -24.4,-230.7 C-34.3,-233.3 -39.0,-232.5 -48.3,-237.2 C-57.6,-241.9 -69.7,-248.6 -70.9,-254.1 C-72.0,-259.5 -60.8,-260.7 -54.3,-264.5 C-47.8,-268.3 -47.4,-272.3 -38.4,-272.8 C-29.5,-273.3 -18.0,-271.5 -9.7,-267.0 C-1.4,-262.4 -2.2,-256.8 3.2,-250.1 C8.5,-243.5 17.5,-238.8 17.1,-233.7 Z" fill="url(#leafLit)"/>
+                    <path d="M-3.6,-206.7 C-8.8,-206.4 -13.4,-209.8 -16.3,-216.5 C-19.3,-223.3 -18.3,-230.3 -18.5,-240.3 C-18.6,-250.4 -20.2,-258.3 -17.1,-266.9 C-14.0,-275.5 -8.0,-283.6 -3.0,-283.5 C2.0,-283.5 2.8,-271.1 8.0,-266.9 C13.1,-262.6 20.4,-268.4 22.7,-262.2 C24.9,-256.0 21.8,-244.7 19.2,-235.9 C16.6,-227.0 14.1,-223.7 9.5,-217.9 C5.0,-212.0 1.6,-206.9 -3.6,-206.7 Z" fill="url(#leafLit)"/>
+                    <path d="M12.4,-202.4 C8.7,-207.2 13.9,-217.2 12.8,-225.7 C11.7,-234.2 4.6,-236.7 6.7,-245.1 C8.9,-253.4 16.8,-263.3 23.7,-267.5 C30.6,-271.8 32.8,-265.0 41.1,-266.5 C49.3,-267.9 59.7,-278.5 65.0,-274.6 C70.3,-270.8 71.5,-257.1 67.6,-247.4 C63.7,-237.7 52.7,-235.2 45.5,-226.1 C38.3,-217.0 38.3,-206.7 31.7,-202.0 C25.1,-197.2 16.2,-197.7 12.4,-202.4 Z" fill="url(#leafLit)"/>
+                    <path d="M-62.3,-199.8 C-66.6,-203.3 -64.5,-212.4 -62.6,-221.4 C-60.6,-230.4 -58.3,-234.2 -52.7,-244.8 C-47.0,-255.4 -41.8,-269.5 -34.4,-274.3 C-27.0,-279.0 -21.4,-271.6 -15.8,-268.7 C-10.2,-265.9 -10.2,-264.9 -6.3,-259.9 C-2.4,-254.9 6.6,-251.9 3.9,-243.6 C1.1,-235.3 -11.1,-226.4 -20.1,-218.5 C-29.2,-210.5 -32.9,-207.8 -41.3,-204.1 C-49.8,-200.3 -58.1,-196.3 -62.3,-199.8 Z" fill="url(#leafLit)"/>
+                    <path d="M8.2,-198.9 C5.2,-195.5 -7.3,-201.7 -16.2,-204.1 C-25.0,-206.5 -26.3,-206.1 -36.0,-210.8 C-45.8,-215.4 -59.0,-219.9 -64.9,-227.4 C-70.8,-234.9 -68.3,-243.1 -65.4,-248.3 C-62.5,-253.4 -56.4,-250.5 -50.3,-253.1 C-44.3,-255.7 -43.2,-263.6 -35.2,-261.2 C-27.3,-258.8 -17.3,-249.0 -10.6,-241.0 C-3.8,-233.0 -5.2,-229.7 -1.5,-221.2 C2.3,-212.8 11.1,-202.3 8.2,-198.9 Z" fill="url(#leafLit)"/>
+                    <path d="M48.0,-184.8 C41.1,-182.6 40.3,-176.4 32.9,-179.0 C25.4,-181.6 17.1,-188.2 10.8,-197.9 C4.4,-207.5 4.2,-215.3 1.2,-227.2 C-1.8,-239.2 -6.9,-250.3 -4.4,-257.7 C-1.8,-265.0 5.9,-266.1 13.9,-263.9 C22.0,-261.8 27.7,-255.1 36.0,-246.9 C44.3,-238.8 49.1,-234.8 55.4,-223.3 C61.8,-211.9 69.3,-197.3 67.8,-189.6 C66.3,-181.9 55.0,-186.9 48.0,-184.8 Z" fill="url(#leafLit)"/>
+                    <path d="M51.5,-171.8 C44.5,-169.7 42.1,-171.0 33.1,-172.6 C24.0,-174.2 12.8,-172.0 6.4,-179.9 C-0.1,-187.9 2.2,-201.3 0.7,-212.4 C-0.9,-223.5 -2.7,-226.3 -1.5,-235.5 C-0.3,-244.8 -0.4,-258.3 6.6,-258.7 C13.6,-259.1 25.4,-246.7 33.6,-237.5 C41.7,-228.3 40.4,-223.6 47.3,-212.7 C54.3,-201.8 67.4,-191.2 68.2,-183.1 C69.1,-174.9 58.6,-173.9 51.5,-171.8 Z" fill="url(#leafLit)"/>
+                    <path d="M73.4,-191.0 C73.3,-184.8 62.7,-180.3 52.9,-179.6 C43.1,-178.9 36.6,-185.6 24.3,-187.5 C12.1,-189.4 -0.5,-184.6 -8.2,-189.1 C-16.0,-193.5 -15.8,-203.5 -14.4,-209.7 C-13.0,-216.0 -5.7,-214.6 -1.4,-220.3 C3.0,-226.0 -0.6,-236.9 7.3,-238.1 C15.1,-239.3 28.8,-231.7 38.0,-226.2 C47.2,-220.6 46.2,-217.5 53.3,-210.4 C60.4,-203.4 73.5,-197.1 73.4,-191.0 Z" fill="url(#leafLit)"/>
+                    <path d="M29.4,-158.9 C22.1,-161.8 21.1,-169.5 14.5,-176.6 C7.8,-183.7 -1.9,-184.9 -3.8,-194.4 C-5.6,-204.0 1.8,-212.8 5.3,-224.3 C8.8,-235.7 7.8,-243.8 13.7,-251.5 C19.6,-259.2 27.5,-266.5 34.8,-262.7 C42.0,-258.8 46.6,-244.7 49.9,-232.2 C53.1,-219.6 50.7,-214.0 51.0,-199.9 C51.3,-185.9 55.5,-170.3 51.2,-162.1 C46.9,-153.9 36.8,-156.0 29.4,-158.9 Z" fill="url(#leafLit)"/>
+                    <path d="M31.1,-163.4 C24.0,-156.0 26.6,-141.1 16.8,-140.2 C7.0,-139.3 -8.1,-148.6 -17.7,-159.0 C-27.4,-169.4 -25.5,-178.6 -31.4,-192.3 C-37.3,-206.0 -49.4,-218.5 -47.3,-227.5 C-45.3,-236.4 -32.0,-237.1 -21.0,-237.2 C-10.1,-237.4 -5.2,-232.9 7.4,-228.0 C19.9,-223.2 32.9,-223.2 41.9,-212.9 C50.8,-202.7 54.2,-186.7 52.0,-176.8 C49.9,-166.9 38.1,-170.7 31.1,-163.4 Z" fill="url(#leafTex)"/>
+                    <path d="M-54.5,-142.8 C-61.2,-141.9 -66.9,-149.5 -67.5,-159.5 C-68.2,-169.5 -62.2,-180.6 -57.7,-192.9 C-53.2,-205.1 -51.9,-210.4 -45.0,-220.9 C-38.1,-231.4 -29.3,-245.3 -23.3,-245.4 C-17.2,-245.4 -19.6,-228.7 -14.8,-221.2 C-10.0,-213.7 0.3,-217.7 0.7,-208.0 C1.1,-198.2 -5.9,-181.2 -12.8,-172.4 C-19.7,-163.7 -25.5,-170.1 -33.8,-164.2 C-42.2,-158.3 -47.7,-143.8 -54.5,-142.8 Z" fill="url(#leafShade2)"/>
+                    <path d="M-29.7,-172.4 C-29.7,-180.4 -28.5,-182.4 -24.2,-191.2 C-20.0,-200.1 -18.5,-212.1 -8.4,-216.6 C1.8,-221.2 13.7,-214.4 26.5,-213.9 C39.3,-213.4 45.3,-217.2 55.6,-214.2 C65.8,-211.3 80.2,-206.8 77.9,-199.2 C75.6,-191.6 56.6,-182.9 44.0,-176.2 C31.4,-169.5 28.4,-170.5 14.9,-165.5 C1.3,-160.5 -15.0,-149.8 -23.9,-151.2 C-32.8,-152.6 -29.6,-164.4 -29.7,-172.4 Z" fill="url(#leafTex)"/>
+                    <path d="M-16.3,-183.3 C-14.6,-194.5 -24.1,-199.2 -18.0,-208.8 C-12.0,-218.3 0.8,-230.9 14.0,-231.0 C27.2,-231.2 35.6,-216.3 47.9,-209.4 C60.3,-202.4 68.4,-204.3 75.7,-196.4 C83.1,-188.5 89.4,-178.3 84.7,-169.9 C79.9,-161.5 65.5,-159.6 51.9,-154.4 C38.3,-149.3 32.5,-144.6 16.9,-144.2 C1.2,-143.8 -19.7,-144.8 -26.3,-152.6 C-33.0,-160.4 -17.9,-172.1 -16.3,-183.3 Z" fill="url(#leafLit)"/>
+                    <path d="M48.4,-161.4 C42.2,-154.0 50.5,-141.7 41.6,-138.6 C32.7,-135.4 16.2,-138.0 3.9,-145.5 C-8.4,-153.0 -11.8,-164.4 -20.0,-176.0 C-28.2,-187.7 -35.6,-193.7 -37.1,-203.8 C-38.6,-213.9 -36.9,-224.9 -27.7,-226.5 C-18.4,-228.2 -4.9,-216.1 9.3,-212.1 C23.4,-208.2 30.5,-214.0 43.2,-206.7 C55.9,-199.5 71.6,-184.9 72.6,-175.9 C73.7,-166.8 54.6,-168.9 48.4,-161.4 Z" fill="url(#leafLit)"/>
+                    <path d="M-15.6,-134.7 C-25.8,-137.2 -38.6,-136.8 -41.6,-147.5 C-44.6,-158.2 -36.7,-173.1 -30.6,-188.1 C-24.5,-203.1 -21.5,-211.3 -11.1,-222.6 C-0.7,-234.0 11.9,-246.3 21.5,-244.8 C31.2,-243.4 31.3,-226.2 37.1,-215.4 C42.8,-204.6 49.2,-203.8 50.1,-190.8 C50.9,-177.8 49.4,-161.5 41.3,-150.4 C33.2,-139.2 20.9,-138.2 9.6,-135.1 C-1.8,-131.9 -5.3,-132.2 -15.6,-134.7 Z" fill="url(#leafTex)"/>
+                    <path d="M37.9,-139.5 C29.4,-132.5 24.6,-111.1 16.4,-114.9 C8.2,-118.6 4.0,-143.5 -3.3,-158.2 C-10.6,-173.0 -15.6,-174.0 -19.9,-188.5 C-24.2,-203.0 -30.2,-222.3 -24.9,-230.7 C-19.5,-239.1 -5.1,-233.5 6.7,-230.4 C18.5,-227.4 22.2,-224.0 34.0,-215.3 C45.9,-206.7 61.0,-200.2 66.0,-187.1 C70.9,-174.1 64.3,-159.5 58.7,-149.9 C53.0,-140.4 46.3,-146.5 37.9,-139.5 Z" fill="url(#leafTex)"/>
+                    <path d="M23.1,-114.4 C15.2,-113.8 9.3,-129.4 2.0,-139.9 C-5.3,-150.4 -10.7,-154.0 -13.4,-167.0 C-16.1,-179.9 -16.4,-194.5 -11.6,-204.4 C-6.9,-214.4 2.2,-214.2 10.4,-216.7 C18.5,-219.1 20.5,-218.5 29.1,-216.6 C37.6,-214.8 49.3,-216.5 52.9,-207.4 C56.5,-198.4 49.3,-184.2 47.0,-171.3 C44.7,-158.5 46.1,-154.6 41.3,-143.3 C36.5,-131.9 31.0,-115.1 23.1,-114.4 Z" fill="url(#leafTex)"/>
+                    <path d="M-85.3,-158.8 C-90.9,-165.8 -82.5,-180.8 -71.5,-188.6 C-60.5,-196.4 -46.1,-191.2 -30.4,-197.9 C-14.7,-204.7 -6.7,-220.9 7.0,-222.4 C20.7,-224.0 34.6,-214.4 38.1,-205.6 C41.5,-196.8 26.7,-189.6 24.5,-178.3 C22.2,-166.9 35.5,-157.6 26.9,-148.7 C18.3,-139.9 -4.6,-133.0 -18.6,-133.9 C-32.7,-134.9 -30.0,-148.5 -43.4,-153.5 C-56.7,-158.5 -79.7,-151.8 -85.3,-158.8 Z" fill="url(#leafTex)"/>
+                  </g>
+                  <g class="wind w3">
+                    <path d="M25.3,-217.8 C19.6,-221.5 13.6,-216.9 11.1,-223.0 C8.7,-229.2 9.9,-239.2 13.0,-248.4 C16.2,-257.6 21.2,-263.3 27.0,-269.2 C32.9,-275.1 36.0,-275.9 42.4,-278.1 C48.8,-280.2 56.3,-284.5 59.2,-279.9 C62.2,-275.3 58.3,-264.5 57.2,-255.0 C56.1,-245.6 57.3,-242.8 53.8,-232.6 C50.3,-222.4 45.4,-207.1 39.7,-204.1 C34.0,-201.1 31.0,-214.0 25.3,-217.8 Z" fill="url(#leafLit)"/>
+                    <path d="M53.7,-212.1 C47.2,-211.0 47.7,-206.8 40.6,-207.9 C33.6,-209.1 22.5,-210.4 18.6,-217.8 C14.7,-225.1 21.3,-234.7 21.1,-244.7 C20.9,-254.7 15.8,-260.2 17.5,-267.8 C19.3,-275.4 23.8,-284.6 29.9,-282.7 C36.0,-280.9 41.6,-266.6 48.1,-258.4 C54.6,-250.3 57.5,-250.8 62.5,-241.9 C67.5,-233.0 74.7,-219.7 72.9,-213.8 C71.1,-207.8 60.1,-213.3 53.7,-212.1 Z" fill="url(#leafLit)"/>
+                    <path d="M56.0,-212.1 C50.6,-207.8 49.3,-198.9 42.8,-200.5 C36.3,-202.2 28.2,-212.4 23.3,-220.3 C18.4,-228.2 21.1,-231.7 18.3,-240.0 C15.5,-248.2 8.8,-254.6 9.2,-261.6 C9.6,-268.6 14.1,-275.5 20.4,-274.8 C26.7,-274.1 32.3,-263.7 40.5,-258.1 C48.6,-252.6 55.3,-254.4 61.1,-247.1 C66.9,-239.9 70.5,-229.0 69.5,-222.0 C68.5,-215.0 61.3,-216.4 56.0,-212.1 Z" fill="url(#leafLit)"/>
+                    <path d="M43.5,-215.0 C43.9,-220.4 47.1,-222.0 50.4,-227.8 C53.7,-233.7 53.3,-241.4 59.9,-244.4 C66.5,-247.4 75.0,-243.6 83.4,-242.9 C91.7,-242.2 95.3,-243.4 101.8,-240.8 C108.3,-238.2 117.8,-234.7 115.9,-229.8 C113.9,-224.8 100.5,-221.0 92.1,-216.1 C83.7,-211.1 82.8,-208.1 74.0,-205.1 C65.3,-202.1 54.5,-199.1 48.4,-201.0 C42.2,-203.0 43.1,-209.7 43.5,-215.0 Z" fill="url(#leafLit)"/>
+                    <path d="M41.9,-182.4 C35.7,-180.6 27.7,-184.5 26.0,-192.7 C24.3,-201.0 30.9,-212.8 33.4,-223.5 C35.9,-234.2 34.6,-237.6 38.5,-246.4 C42.4,-255.2 47.6,-266.2 52.9,-267.6 C58.3,-269.0 60.5,-258.8 65.2,-253.3 C69.9,-247.9 74.5,-248.7 76.7,-240.2 C78.8,-231.7 79.8,-218.4 75.9,-210.7 C72.0,-203.0 63.8,-207.3 57.0,-201.6 C50.2,-196.0 48.1,-184.1 41.9,-182.4 Z" fill="url(#leafLit)"/>
+                    <path d="M89.9,-214.8 C89.1,-208.4 88.1,-201.2 81.3,-199.2 C74.6,-197.3 65.5,-202.7 56.4,-204.9 C47.2,-207.0 42.9,-205.9 35.5,-210.0 C28.1,-214.1 20.2,-219.8 19.4,-225.6 C18.6,-231.3 26.4,-233.6 31.4,-238.8 C36.5,-244.0 36.4,-249.1 44.5,-251.3 C52.6,-253.5 63.6,-253.8 71.8,-249.8 C80.0,-245.8 82.0,-238.3 85.6,-231.3 C89.2,-224.3 90.8,-221.3 89.9,-214.8 Z" fill="url(#leafLit)"/>
+                    <path d="M77.7,-153.8 C73.7,-147.7 64.3,-143.6 56.5,-148.4 C48.8,-153.1 46.1,-167.6 38.9,-177.5 C31.7,-187.3 25.1,-187.9 20.5,-197.8 C15.9,-207.7 12.5,-220.5 15.9,-227.0 C19.3,-233.5 29.1,-231.4 37.6,-230.2 C46.2,-229.0 49.7,-226.7 58.8,-221.2 C67.9,-215.7 79.6,-211.1 83.2,-202.7 C86.7,-194.3 77.7,-188.9 76.6,-179.1 C75.4,-169.3 81.7,-160.0 77.7,-153.8 Z" fill="url(#leafLit)"/>
+                    <path d="M139.8,-189.9 C138.3,-185.5 129.3,-185.2 123.1,-181.0 C116.9,-176.7 117.1,-170.1 108.9,-168.6 C100.7,-167.1 88.0,-169.4 82.1,-173.4 C76.2,-177.3 82.4,-182.7 79.4,-188.3 C76.3,-193.9 65.6,-196.8 66.7,-201.5 C67.8,-206.2 76.5,-210.6 84.9,-211.8 C93.3,-213.0 99.7,-209.2 108.8,-207.5 C118.0,-205.8 124.3,-206.7 130.4,-203.1 C136.6,-199.6 141.2,-194.3 139.8,-189.9 Z" fill="url(#leafLit)"/>
+                    <path d="M71.2,-146.0 C65.4,-150.5 64.4,-153.6 61.1,-161.3 C57.9,-169.0 53.3,-174.7 54.9,-184.5 C56.5,-194.4 62.5,-203.7 69.0,-210.6 C75.5,-217.6 79.2,-216.0 87.5,-219.3 C95.8,-222.7 105.9,-232.0 110.4,-227.2 C114.9,-222.4 112.2,-206.3 110.2,-195.3 C108.1,-184.3 104.0,-183.2 100.1,-172.0 C96.2,-160.7 96.3,-144.2 90.6,-139.0 C84.8,-133.8 77.1,-141.6 71.2,-146.0 Z" fill="url(#leafLit)"/>
+                  </g>
+                  <g class="wind w4">
+                    <path d="M-33.8,-165.5 C-37.3,-160.5 -48.1,-161.5 -56.7,-158.7 C-65.4,-155.8 -66.5,-151.5 -77.2,-151.3 C-88.0,-151.1 -103.2,-152.8 -110.7,-157.7 C-118.2,-162.6 -111.8,-168.8 -114.6,-175.9 C-117.5,-183.1 -128.0,-188.7 -124.8,-193.6 C-121.7,-198.5 -109.8,-200.7 -98.9,-200.4 C-87.9,-200.1 -82.0,-195.7 -70.0,-192.3 C-58.1,-189.0 -46.5,-188.9 -39.2,-183.6 C-32.0,-178.2 -30.3,-170.5 -33.8,-165.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-93.8,-141.3 C-100.1,-140.2 -109.4,-127.9 -113.2,-132.4 C-117.1,-136.9 -115.4,-153.1 -113.0,-163.7 C-110.6,-174.3 -105.8,-175.1 -101.2,-185.5 C-96.5,-195.9 -94.8,-212.8 -89.8,-215.6 C-84.8,-218.4 -79.5,-207.0 -76.2,-199.5 C-72.8,-192.1 -75.1,-187.5 -73.2,-178.6 C-71.2,-169.6 -64.6,-162.8 -66.4,-154.6 C-68.1,-146.5 -76.3,-140.7 -81.8,-138.1 C-87.3,-135.4 -87.5,-142.4 -93.8,-141.3 Z" fill="url(#leafShade2)"/>
+                    <path d="M-132.0,-159.8 C-131.5,-164.9 -118.3,-167.2 -110.1,-172.0 C-101.9,-176.7 -101.9,-180.8 -90.9,-183.6 C-79.8,-186.4 -63.5,-189.2 -54.9,-185.9 C-46.3,-182.6 -51.1,-173.8 -47.8,-166.9 C-44.5,-160.1 -36.5,-157.6 -38.5,-151.6 C-40.4,-145.6 -47.6,-138.8 -57.7,-137.0 C-67.7,-135.3 -77.6,-141.0 -88.5,-142.9 C-99.5,-144.8 -103.9,-143.3 -112.6,-146.7 C-121.3,-150.1 -132.5,-154.8 -132.0,-159.8 Z" fill="url(#leafShade2)"/>
+                    <path d="M-101.5,-121.5 C-106.3,-125.9 -104.8,-132.0 -107.1,-140.5 C-109.4,-148.9 -115.4,-153.6 -113.0,-163.6 C-110.5,-173.6 -102.3,-184.3 -94.8,-190.2 C-87.4,-196.2 -83.2,-192.5 -75.7,-193.4 C-68.1,-194.2 -60.7,-199.6 -57.1,-194.6 C-53.5,-189.7 -55.8,-178.9 -57.6,-168.8 C-59.5,-158.6 -61.4,-154.0 -66.5,-143.8 C-71.6,-133.7 -76.2,-122.7 -83.2,-118.2 C-90.2,-113.7 -96.7,-117.0 -101.5,-121.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-90.4,-99.4 C-93.9,-105.0 -97.3,-105.2 -98.0,-112.5 C-98.8,-119.8 -99.9,-130.1 -94.0,-136.0 C-88.1,-141.9 -77.6,-139.9 -68.5,-141.9 C-59.5,-143.8 -56.4,-146.7 -48.8,-145.8 C-41.1,-144.9 -31.0,-143.7 -30.2,-137.4 C-29.4,-131.1 -38.8,-122.1 -44.6,-114.4 C-50.4,-106.7 -51.8,-104.8 -59.0,-98.9 C-66.2,-92.9 -74.2,-84.6 -80.5,-84.7 C-86.7,-84.8 -86.8,-93.9 -90.4,-99.4 Z" fill="url(#leafShade2)"/>
+                    <path d="M-100.4,-103.9 C-103.8,-106.9 -110.4,-109.6 -108.1,-113.9 C-105.8,-118.3 -96.3,-121.5 -88.9,-125.7 C-81.5,-129.9 -78.6,-132.7 -71.1,-134.7 C-63.6,-136.7 -54.4,-138.5 -51.4,-135.8 C-48.3,-133.0 -54.0,-126.3 -55.9,-121.1 C-57.8,-115.8 -57.0,-115.4 -60.8,-109.6 C-64.6,-103.8 -68.8,-94.2 -74.9,-92.0 C-81.0,-89.9 -86.2,-96.5 -91.3,-98.8 C-96.4,-101.2 -97.1,-100.9 -100.4,-103.9 Z" fill="url(#leafShade2)"/>
+                    <path d="M-38.1,-88.7 C-40.9,-83.9 -45.2,-79.0 -51.6,-80.7 C-58.1,-82.4 -64.4,-90.3 -70.5,-97.1 C-76.6,-104.0 -78.3,-107.1 -82.1,-115.1 C-86.0,-123.0 -91.6,-132.1 -89.7,-136.8 C-87.8,-141.5 -79.2,-137.8 -72.5,-138.7 C-65.9,-139.6 -64.4,-143.9 -56.4,-141.4 C-48.4,-138.8 -36.4,-133.2 -32.6,-125.8 C-28.8,-118.5 -36.4,-112.1 -37.5,-104.7 C-38.6,-97.2 -35.3,-93.5 -38.1,-88.7 Z" fill="url(#leafShade2)"/>
+                    <path d="M-48.4,-82.5 C-52.3,-79.9 -62.9,-86.2 -70.3,-88.4 C-77.8,-90.7 -78.2,-90.2 -85.7,-93.8 C-93.1,-97.5 -104.1,-100.9 -107.4,-106.5 C-110.8,-112.1 -104.2,-116.1 -102.4,-121.7 C-100.6,-127.4 -102.8,-132.0 -98.5,-134.8 C-94.1,-137.6 -87.0,-139.4 -80.5,-135.8 C-74.1,-132.2 -72.3,-123.7 -66.4,-116.9 C-60.4,-110.1 -54.5,-108.5 -50.9,-101.6 C-47.3,-94.8 -44.5,-85.2 -48.4,-82.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-29.1,-93.5 C-29.9,-89.0 -27.6,-81.2 -32.5,-80.9 C-37.3,-80.5 -46.1,-87.8 -53.4,-91.8 C-60.7,-95.8 -62.2,-95.9 -68.8,-100.9 C-75.4,-105.9 -86.0,-112.6 -86.4,-116.9 C-86.8,-121.1 -76.9,-121.2 -70.9,-122.3 C-64.9,-123.5 -63.6,-123.1 -56.4,-122.7 C-49.2,-122.3 -40.4,-124.2 -34.8,-120.5 C-29.2,-116.7 -29.6,-109.1 -28.5,-103.7 C-27.4,-98.4 -28.4,-98.1 -29.1,-93.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-21.2,-70.7 C-26.3,-66.8 -31.9,-69.0 -40.2,-68.6 C-48.6,-68.2 -55.3,-64.3 -62.8,-68.7 C-70.3,-73.2 -74.7,-82.8 -77.8,-90.8 C-80.9,-98.8 -78.9,-101.5 -78.2,-108.7 C-77.5,-115.9 -79.8,-123.0 -74.4,-126.8 C-69.1,-130.6 -58.9,-132.2 -51.6,-127.7 C-44.3,-123.2 -45.4,-112.1 -37.9,-104.2 C-30.5,-96.3 -17.8,-95.0 -14.4,-88.3 C-11.1,-81.6 -16.0,-74.7 -21.2,-70.7 Z" fill="url(#leafShade2)"/>
+                  </g>
+                  <g class="wind w5">
+                    <path d="M-63.7,-137.9 C-69.7,-146.4 -71.8,-150.0 -72.3,-161.9 C-72.7,-173.9 -74.4,-188.1 -65.8,-197.6 C-57.2,-207.1 -42.2,-205.3 -29.3,-209.4 C-16.4,-213.6 -12.2,-218.5 -1.2,-218.4 C9.7,-218.2 22.6,-217.6 25.5,-208.6 C28.3,-199.7 20.6,-185.4 13.2,-173.6 C5.9,-161.8 -0.2,-160.5 -11.3,-149.7 C-22.5,-138.8 -31.9,-121.7 -42.3,-119.4 C-52.8,-117.0 -57.7,-129.4 -63.7,-137.9 Z" fill="url(#leafTex)"/>
+                    <path d="M4.6,-145.5 C-3.6,-141.1 -2.4,-136.0 -11.9,-135.4 C-21.4,-134.9 -33.5,-135.1 -42.9,-142.8 C-52.4,-150.5 -54.5,-162.7 -59.1,-174.0 C-63.7,-185.3 -66.4,-190.2 -66.0,-199.3 C-65.6,-208.3 -64.7,-218.0 -57.0,-219.4 C-49.2,-220.9 -37.7,-212.7 -27.1,-206.4 C-16.6,-200.1 -15.4,-197.6 -4.2,-187.9 C7.0,-178.2 27.1,-166.3 28.9,-157.8 C30.6,-149.4 12.7,-150.0 4.6,-145.5 Z" fill="url(#leafTex)"/>
+                    <path d="M51.1,-114.9 C45.7,-110.0 28.3,-123.7 14.9,-129.3 C1.5,-134.9 -3.9,-133.0 -15.9,-142.9 C-27.9,-152.8 -41.3,-166.7 -45.1,-178.8 C-48.9,-190.9 -39.5,-195.4 -34.9,-203.3 C-30.4,-211.2 -30.5,-214.6 -22.4,-218.3 C-14.4,-222.0 -5.4,-228.7 5.2,-221.8 C15.9,-215.0 23.4,-197.6 30.7,-183.9 C38.0,-170.3 37.8,-167.6 41.9,-153.8 C46.0,-140.0 56.5,-119.8 51.1,-114.9 Z" fill="url(#leafTex)"/>
+                    <path d="M-44.9,-109.4 C-53.5,-110.0 -61.1,-116.1 -64.0,-127.4 C-66.9,-138.7 -62.2,-151.5 -59.4,-166.0 C-56.6,-180.4 -56.2,-186.3 -49.9,-199.7 C-43.6,-213.2 -35.6,-231.8 -27.9,-233.1 C-20.3,-234.4 -17.5,-215.5 -11.5,-206.2 C-5.5,-196.9 -1.4,-198.8 2.0,-186.7 C5.5,-174.6 10.4,-158.2 5.7,-145.7 C1.1,-133.2 -11.2,-131.5 -21.3,-124.3 C-31.4,-117.0 -36.4,-108.8 -44.9,-109.4 Z" fill="url(#leafTex)"/>
+                    <path d="M-8.2,-108.4 C-13.5,-102.2 -25.3,-103.5 -34.3,-110.4 C-43.3,-117.2 -46.0,-130.3 -53.2,-142.7 C-60.3,-155.1 -67.1,-160.0 -70.1,-172.4 C-73.0,-184.9 -73.5,-198.9 -68.1,-204.7 C-62.8,-210.6 -53.1,-202.6 -43.2,-201.6 C-33.4,-200.6 -27.8,-206.9 -18.8,-199.8 C-9.8,-192.8 -0.5,-178.1 1.6,-166.3 C3.8,-154.6 -6.1,-152.7 -8.1,-141.1 C-10.0,-129.5 -3.0,-114.5 -8.2,-108.4 Z" fill="url(#leafShade2)"/>
+                    <path d="M52.0,-131.5 C49.9,-123.3 53.5,-108.7 44.2,-108.9 C34.9,-109.1 18.7,-123.3 5.6,-132.5 C-7.6,-141.7 -12.4,-144.8 -21.5,-154.8 C-30.6,-164.8 -38.8,-173.8 -39.9,-182.6 C-41.0,-191.4 -36.2,-198.6 -26.9,-198.8 C-17.5,-198.9 -7.1,-186.9 6.8,-183.2 C20.6,-179.5 33.0,-186.8 42.5,-180.2 C52.0,-173.5 52.5,-159.7 54.4,-150.0 C56.3,-140.2 54.0,-139.7 52.0,-131.5 Z" fill="url(#leafTex)"/>
+                    <path d="M-39.9,-154.6 C-39.5,-161.8 -22.9,-166.2 -12.7,-172.5 C-2.6,-178.8 -1.4,-182.6 11.1,-186.0 C23.5,-189.5 39.9,-193.7 49.6,-189.8 C59.2,-185.8 56.4,-174.7 59.4,-166.2 C62.4,-157.7 66.4,-155.5 64.7,-147.2 C62.9,-138.8 61.0,-127.6 50.9,-124.5 C40.7,-121.3 27.1,-129.0 14.0,-131.4 C0.9,-133.9 -3.7,-132.0 -14.5,-136.7 C-25.3,-141.3 -40.2,-147.5 -39.9,-154.6 Z" fill="url(#leafTex)"/>
+                    <path d="M9.6,-97.5 C0.9,-98.1 -8.0,-104.3 -10.4,-114.6 C-12.8,-125.0 -4.7,-136.3 -2.4,-149.2 C-0.1,-162.2 -3.8,-168.0 1.1,-179.2 C6.0,-190.3 14.3,-203.9 22.0,-204.9 C29.6,-205.8 32.2,-191.0 39.4,-183.7 C46.7,-176.5 55.1,-178.9 58.1,-168.6 C61.2,-158.3 59.8,-143.6 54.7,-132.3 C49.6,-120.9 41.8,-118.7 32.8,-111.8 C23.7,-104.9 18.2,-97.0 9.6,-97.5 Z" fill="url(#leafShade2)"/>
+                    <path d="M-4.5,-109.1 C-12.5,-108.9 -14.2,-106.3 -22.7,-110.0 C-31.1,-113.8 -42.7,-117.3 -46.6,-127.9 C-50.5,-138.4 -44.4,-149.9 -42.1,-162.8 C-39.7,-175.7 -40.8,-183.8 -34.9,-192.3 C-28.9,-200.8 -20.1,-209.6 -12.3,-205.2 C-4.5,-200.8 -1.8,-182.3 4.2,-170.1 C10.2,-157.9 15.1,-156.3 17.8,-144.4 C20.4,-132.5 22.0,-117.7 17.5,-110.7 C13.0,-103.6 3.5,-109.2 -4.5,-109.1 Z" fill="url(#leafShade2)"/>
+                    <path d="M54.9,-140.7 C57.3,-132.3 64.4,-120.5 56.8,-116.3 C49.1,-112.1 29.8,-117.6 16.9,-119.5 C3.9,-121.5 3.8,-122.7 -7.9,-126.1 C-19.5,-129.5 -38.1,-130.6 -41.4,-136.4 C-44.7,-142.2 -32.0,-149.8 -24.5,-155.1 C-16.9,-160.5 -13.5,-158.4 -3.6,-163.2 C6.3,-168.0 15.2,-180.0 24.9,-178.9 C34.6,-177.9 38.9,-165.6 44.9,-157.9 C50.9,-150.3 52.6,-149.0 54.9,-140.7 Z" fill="url(#leafTex)"/>
+                    <path d="M-3.5,-111.0 C-10.1,-107.1 -15.8,-92.5 -21.3,-96.7 C-26.8,-101.0 -27.0,-119.6 -30.9,-132.2 C-34.8,-144.9 -39.4,-148.1 -40.7,-160.0 C-41.9,-171.9 -42.2,-186.5 -37.1,-191.8 C-32.0,-197.1 -22.6,-191.3 -15.1,-186.4 C-7.5,-181.4 -6.5,-175.8 0.7,-167.1 C7.9,-158.4 18.7,-153.1 20.9,-142.9 C23.1,-132.7 16.6,-122.6 11.7,-116.2 C6.8,-109.8 3.1,-114.8 -3.5,-111.0 Z" fill="url(#leafTex)"/>
+                    <path d="M-3.3,-115.4 C-5.5,-121.2 -16.7,-125.3 -13.2,-130.3 C-9.7,-135.3 3.9,-138.6 14.3,-140.6 C24.6,-142.5 28.4,-140.6 38.6,-139.9 C48.7,-139.3 61.5,-141.2 65.1,-137.4 C68.7,-133.5 60.8,-126.6 56.7,-120.8 C52.7,-115.0 51.7,-113.2 44.8,-108.3 C37.9,-103.4 31.5,-97.7 22.1,-96.4 C12.8,-95.0 3.0,-97.6 -2.1,-101.4 C-7.2,-105.2 -1.0,-109.7 -3.3,-115.4 Z" fill="url(#leafShade2)"/>
+                    <path d="M-16.8,-112.3 C-14.3,-119.8 -12.2,-120.5 -7.2,-127.0 C-2.2,-133.4 -0.7,-141.7 8.3,-144.5 C17.3,-147.4 29.8,-144.8 37.8,-141.2 C45.8,-137.7 41.5,-132.8 48.4,-126.8 C55.3,-120.8 73.2,-117.3 72.3,-111.2 C71.3,-105.1 55.0,-100.0 43.8,-96.4 C32.6,-92.8 28.9,-94.7 16.2,-93.3 C3.5,-92.0 -13.1,-85.9 -19.7,-89.7 C-26.2,-93.5 -19.2,-104.9 -16.8,-112.3 Z" fill="url(#leafShade2)"/>
+                    <path d="M5.6,-75.4 C-1.2,-72.8 -9.0,-81.9 -19.4,-84.1 C-29.7,-86.4 -38.7,-79.7 -46.0,-86.4 C-53.2,-93.2 -55.5,-108.2 -55.7,-117.7 C-55.9,-127.2 -49.5,-125.7 -47.1,-133.9 C-44.8,-142.1 -49.7,-155.5 -43.9,-158.5 C-38.1,-161.4 -25.8,-155.8 -18.1,-148.6 C-10.3,-141.4 -11.7,-132.8 -5.2,-122.4 C1.4,-112.1 12.5,-106.3 14.6,-96.8 C16.8,-87.4 12.4,-77.9 5.6,-75.4 Z" fill="url(#leafShade2)"/>
+                    <path d="M-8.3,-62.5 C-12.9,-61.0 -19.4,-67.9 -26.3,-69.9 C-33.2,-71.9 -36.9,-68.0 -42.6,-72.4 C-48.2,-76.8 -51.9,-84.6 -54.4,-91.7 C-57.0,-98.8 -56.5,-102.2 -55.4,-107.9 C-54.3,-113.5 -53.8,-118.8 -48.8,-119.8 C-43.8,-120.9 -36.8,-117.9 -30.6,-113.1 C-24.3,-108.3 -23.0,-103.1 -17.6,-95.9 C-12.2,-88.7 -5.4,-83.8 -3.5,-77.1 C-1.7,-70.4 -3.8,-63.9 -8.3,-62.5 Z" fill="url(#leafShade2)"/>
+                  </g>
+                  <g class="wind w6">
+                    <path d="M137.3,-151.5 C133.2,-148.7 126.1,-152.5 118.6,-152.3 C111.1,-152.0 107.4,-147.1 99.8,-150.3 C92.3,-153.6 84.8,-162.0 80.8,-168.4 C76.9,-174.9 80.9,-176.4 80.2,-182.6 C79.5,-188.8 73.2,-197.0 77.1,-199.3 C81.0,-201.6 91.4,-197.3 99.6,-193.9 C107.8,-190.5 110.1,-187.7 118.0,-182.3 C126.0,-176.8 135.3,-172.8 139.1,-166.6 C143.0,-160.5 141.4,-154.4 137.3,-151.5 Z" fill="url(#leafLit)"/>
+                    <path d="M120.5,-130.5 C115.7,-130.7 110.0,-145.9 104.0,-152.0 C98.1,-158.1 95.3,-154.6 90.9,-161.1 C86.4,-167.7 81.6,-177.1 81.9,-184.6 C82.2,-192.1 87.6,-195.6 92.2,-198.6 C96.9,-201.7 99.0,-199.7 105.1,-199.9 C111.3,-200.1 119.3,-205.0 122.8,-199.5 C126.4,-194.0 121.9,-182.2 123.0,-172.5 C124.0,-162.8 128.7,-159.5 128.2,-151.1 C127.7,-142.7 125.4,-130.4 120.5,-130.5 Z" fill="url(#leafLit)"/>
+                    <path d="M101.1,-156.0 C97.1,-160.3 87.5,-157.2 86.6,-162.6 C85.8,-168.1 90.7,-177.3 96.9,-183.2 C103.1,-189.1 108.8,-187.9 117.5,-191.9 C126.2,-196.0 133.9,-203.9 140.5,-203.3 C147.1,-202.8 151.9,-196.0 150.6,-189.1 C149.3,-182.2 138.8,-176.7 134.1,-168.9 C129.4,-161.0 132.7,-155.3 127.2,-149.9 C121.6,-144.4 111.5,-140.4 106.3,-141.6 C101.1,-142.8 105.0,-151.8 101.1,-156.0 Z" fill="url(#leafLit)"/>
+                    <path d="M119.7,-128.8 C116.9,-124.7 106.3,-128.1 98.0,-131.3 C89.8,-134.5 86.4,-139.1 78.3,-144.9 C70.3,-150.8 62.3,-153.9 57.7,-160.7 C53.1,-167.6 53.4,-174.3 55.2,-179.2 C57.1,-184.1 61.4,-183.4 66.9,-185.3 C72.5,-187.2 75.7,-191.9 82.8,-188.8 C89.8,-185.7 96.5,-177.3 102.3,-169.8 C108.1,-162.3 108.4,-159.5 111.9,-151.3 C115.3,-143.1 122.4,-132.8 119.7,-128.8 Z" fill="url(#leafLit)"/>
+                    <path d="M88.0,-135.9 C84.5,-130.9 72.0,-134.1 62.2,-133.5 C52.4,-133.0 50.7,-130.8 38.9,-133.2 C27.2,-135.5 8.7,-138.4 3.4,-145.3 C-1.9,-152.1 11.0,-159.2 12.5,-167.5 C13.9,-175.8 6.4,-181.3 10.7,-186.7 C14.9,-192.1 23.3,-196.2 33.6,-194.4 C43.9,-192.5 52.9,-184.8 62.0,-177.5 C71.2,-170.3 74.2,-166.6 79.4,-158.3 C84.6,-150.0 91.4,-140.8 88.0,-135.9 Z" fill="url(#leafLit)"/>
+                    <path d="M92.5,-138.1 C91.3,-130.0 94.7,-114.8 87.3,-114.0 C79.8,-113.2 65.8,-126.9 55.1,-134.1 C44.4,-141.3 41.9,-142.0 33.8,-150.1 C25.7,-158.2 14.3,-167.6 14.6,-174.5 C14.8,-181.4 26.6,-182.8 35.1,-184.5 C43.7,-186.2 46.9,-183.8 57.3,-182.9 C67.8,-182.0 80.2,-185.7 87.4,-180.1 C94.6,-174.5 92.3,-163.2 93.3,-154.8 C94.3,-146.4 93.7,-146.3 92.5,-138.1 Z" fill="url(#leafTex)"/>
+                    <path d="M85.6,-93.9 C79.5,-92.2 71.4,-106.5 65.5,-116.3 C59.6,-126.2 59.9,-131.1 56.1,-143.0 C52.4,-155.0 45.2,-166.5 46.8,-176.1 C48.3,-185.8 57.1,-187.7 63.9,-191.1 C70.6,-194.5 73.1,-194.6 80.5,-193.1 C88.0,-191.6 96.6,-192.6 101.2,-183.7 C105.8,-174.9 104.5,-160.5 103.5,-148.7 C102.5,-137.0 99.8,-136.0 96.2,-125.1 C92.6,-114.1 91.8,-95.7 85.6,-93.9 Z" fill="url(#leafLit)"/>
+                    <path d="M59.4,-116.0 C52.5,-114.0 50.0,-102.5 42.9,-105.4 C35.9,-108.3 26.2,-119.9 24.4,-130.4 C22.5,-141.0 32.1,-146.5 33.7,-158.3 C35.4,-170.1 29.2,-181.2 32.8,-189.4 C36.4,-197.6 44.7,-203.0 51.6,-199.3 C58.6,-195.5 61.4,-181.6 67.7,-170.6 C74.0,-159.6 81.3,-155.3 83.3,-144.3 C85.2,-133.2 82.2,-121.0 77.4,-115.4 C72.7,-109.7 66.3,-118.0 59.4,-116.0 Z" fill="url(#leafTex)"/>
+                    <path d="M93.7,-118.8 C88.0,-119.2 82.1,-114.8 79.1,-119.8 C76.2,-124.8 78.5,-134.5 79.0,-143.6 C79.5,-152.7 79.0,-156.3 81.8,-165.3 C84.7,-174.3 87.8,-185.4 93.3,-188.5 C98.8,-191.7 105.7,-187.3 109.5,-181.1 C113.2,-174.9 110.1,-166.3 112.0,-157.5 C113.9,-148.7 119.7,-145.1 118.9,-137.1 C118.0,-129.1 112.6,-121.2 107.6,-117.6 C102.6,-113.9 99.4,-118.4 93.7,-118.8 Z" fill="url(#leafTex)"/>
+                    <path d="M102.0,-121.8 C99.3,-116.2 89.8,-115.4 80.7,-115.2 C71.6,-115.1 67.5,-117.5 56.6,-121.0 C45.7,-124.4 32.4,-125.6 26.3,-132.5 C20.2,-139.4 22.9,-149.2 26.1,-155.5 C29.2,-161.8 36.2,-158.8 41.9,-164.0 C47.7,-169.3 47.1,-182.1 54.9,-181.9 C62.8,-181.6 73.3,-170.4 81.2,-162.8 C89.1,-155.2 90.2,-151.8 94.3,-143.6 C98.5,-135.4 104.8,-127.5 102.0,-121.8 Z" fill="url(#leafTex)"/>
+                    <path d="M89.2,-93.9 C84.7,-94.9 82.2,-111.2 77.7,-119.1 C73.2,-127.0 68.8,-125.1 66.5,-133.2 C64.2,-141.3 63.8,-152.9 66.1,-159.6 C68.5,-166.3 73.9,-164.4 78.3,-166.6 C82.7,-168.8 82.9,-170.4 88.1,-170.5 C93.3,-170.6 102.1,-173.4 104.2,-166.9 C106.3,-160.5 99.5,-148.7 98.6,-138.1 C97.7,-127.5 101.7,-122.8 99.8,-114.0 C97.9,-105.2 93.6,-92.9 89.2,-93.9 Z" fill="url(#leafLit)"/>
+                    <path d="M80.3,-104.5 C78.4,-98.1 66.8,-97.9 56.4,-99.6 C45.9,-101.4 40.1,-106.8 27.9,-113.4 C15.7,-120.0 3.1,-123.2 -4.4,-132.6 C-12.0,-142.1 -13.1,-153.5 -9.9,-160.4 C-6.6,-167.3 3.3,-164.7 11.7,-167.1 C20.1,-169.5 22.2,-174.8 32.2,-172.4 C42.1,-170.0 54.5,-163.2 61.3,-155.1 C68.1,-146.9 62.3,-141.7 66.1,-131.6 C70.0,-121.5 82.3,-110.9 80.3,-104.5 Z" fill="url(#leafTex)"/>
+                    <path d="M36.3,-112.6 C30.9,-118.1 17.6,-118.9 18.8,-125.9 C20.1,-132.8 33.2,-141.6 42.6,-147.2 C52.0,-152.8 55.1,-150.1 65.8,-153.8 C76.4,-157.5 88.6,-167.6 95.6,-165.7 C102.6,-163.9 102.4,-153.0 100.7,-144.6 C99.0,-136.2 92.7,-132.6 87.0,-123.9 C81.2,-115.2 80.3,-106.2 72.1,-101.1 C63.8,-96.0 52.8,-96.1 45.6,-98.4 C38.5,-100.6 41.6,-107.1 36.3,-112.6 Z" fill="url(#leafTex)"/>
+                    <path d="M49.6,-93.9 C43.4,-94.3 41.5,-89.0 36.1,-92.4 C30.8,-95.7 24.7,-102.2 22.9,-110.6 C21.0,-119.0 24.7,-126.5 27.0,-134.3 C29.3,-142.1 30.3,-143.5 34.5,-149.6 C38.7,-155.6 43.4,-166.9 48.0,-164.4 C52.5,-161.9 53.8,-146.3 57.3,-137.1 C60.9,-127.9 63.9,-127.7 65.8,-118.5 C67.8,-109.2 70.2,-95.6 67.0,-90.7 C63.7,-85.8 55.7,-93.6 49.6,-93.9 Z" fill="url(#leafShade2)"/>
+                    <path d="M33.4,-74.9 C26.9,-76.2 23.4,-84.9 22.5,-93.9 C21.6,-102.8 25.4,-109.0 29.0,-119.6 C32.7,-130.2 34.1,-141.5 40.9,-147.0 C47.6,-152.5 56.4,-149.6 62.9,-147.1 C69.4,-144.5 68.7,-139.7 73.5,-134.3 C78.4,-128.8 87.4,-127.5 87.2,-119.9 C87.0,-112.4 78.9,-103.0 72.4,-96.4 C66.0,-89.9 62.8,-91.5 55.0,-87.2 C47.2,-82.8 39.9,-73.5 33.4,-74.9 Z" fill="url(#leafShade2)"/>
+                    <path d="M35.9,-74.3 C29.7,-74.9 24.9,-71.2 20.8,-77.3 C16.6,-83.3 14.4,-94.0 15.0,-104.5 C15.6,-115.0 19.9,-120.5 23.8,-129.8 C27.7,-139.1 29.3,-147.3 34.5,-151.0 C39.6,-154.8 45.7,-153.9 49.5,-148.5 C53.4,-143.1 51.2,-133.5 53.6,-123.9 C56.0,-114.3 62.0,-110.5 61.5,-100.6 C61.1,-90.7 56.5,-79.6 51.3,-74.4 C46.2,-69.1 42.0,-73.7 35.9,-74.3 Z" fill="url(#leafShade2)"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 樱花树 -->
+              <g class="obj tree sakura-tree locked" data-item="sakura" transform="translate(140,400)">
+                <ellipse class="cast-shadow" cx="-12" cy="3" rx="76" ry="17" fill="url(#shadowG)"/>
+                <path d="M-17 2 C -15 -36 -12 -68 -10 -100 L 10 -100 C 13 -68 16 -36 18 2 Z" fill="#6d4a38"/>
+                <path d="M-8 0 C -7 -38 -6 -68 -5 -98 L -1 -98 C 0 -68 1 -38 2 0 Z" fill="#9c7457" opacity=".4"/>
+                <path d="M-3 -76 C -19 -90 -33 -102 -45 -116" stroke="#6d4a38" stroke-width="9" fill="none" stroke-linecap="round"/>
+                <path d="M3 -90 C 17 -102 27 -112 35 -124" stroke="#6d4a38" stroke-width="8" fill="none" stroke-linecap="round"/>
+                                <g class="canopy">
+                  <g class="crown-core" fill="url(#blossomShade)"><path d="M76.7,-176.0 C75.4,-155.1 92.3,-140.9 80.6,-125.8 C68.8,-110.7 41.2,-99.9 17.9,-100.6 C-5.4,-101.4 -9.8,-120.6 -36.1,-129.5 C-62.5,-138.5 -101.3,-130.6 -113.8,-145.2 C-126.3,-159.9 -113.9,-186.8 -98.7,-202.7 C-83.6,-218.6 -61.9,-212.9 -38.0,-224.9 C-14.1,-237.0 -4.3,-262.0 20.7,-263.0 C45.6,-264.1 75.6,-247.5 86.8,-230.1 C98.0,-212.7 77.9,-196.9 76.7,-176.0 Z"/></g>
+                  <g class="wind w1">
+                    <path d="M-93.6,-244.2 C-92.7,-249.5 -87.2,-251.1 -83.2,-256.8 C-79.1,-262.6 -80.2,-269.9 -73.2,-273.0 C-66.3,-276.1 -55.9,-274.0 -48.2,-272.4 C-40.5,-270.7 -40.3,-268.4 -34.7,-264.7 C-29.0,-261.1 -18.8,-258.9 -19.9,-254.0 C-21.1,-249.2 -32.1,-243.7 -40.4,-240.5 C-48.8,-237.3 -52.1,-240.0 -61.6,-237.9 C-71.0,-235.9 -81.2,-229.1 -87.7,-230.4 C-94.1,-231.6 -94.5,-238.9 -93.6,-244.2 Z" fill="url(#blossomLit)"/>
+                    <path d="M-55.7,-226.3 C-62.4,-223.3 -61.3,-215.2 -67.9,-215.3 C-74.5,-215.4 -84.3,-219.9 -88.8,-226.8 C-93.3,-233.8 -89.0,-241.3 -90.2,-250.0 C-91.4,-258.7 -96.4,-264.0 -94.8,-270.4 C-93.2,-276.9 -88.2,-283.5 -82.2,-282.3 C-76.3,-281.2 -72.3,-269.9 -65.0,-264.7 C-57.6,-259.4 -51.6,-263.1 -45.5,-256.2 C-39.4,-249.3 -32.4,-236.0 -34.5,-230.0 C-36.5,-224.0 -49.0,-229.2 -55.7,-226.3 Z" fill="url(#leafTexPink)"/>
+                    <path d="M13.9,-242.9 C12.1,-237.3 -7.5,-235.8 -17.3,-231.9 C-27.2,-228.0 -25.9,-225.7 -35.3,-223.6 C-44.6,-221.6 -56.0,-218.8 -64.2,-221.7 C-72.4,-224.6 -72.6,-231.5 -76.1,-238.2 C-79.5,-244.9 -83.2,-247.9 -81.5,-255.2 C-79.7,-262.6 -77.1,-272.7 -67.5,-274.9 C-57.9,-277.1 -45.3,-269.4 -33.6,-266.3 C-21.8,-263.3 -18.0,-264.4 -8.5,-259.7 C1.0,-255.1 15.7,-248.5 13.9,-242.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M-129.9,-200.1 C-130.4,-207.1 -121.3,-212.6 -115.8,-220.0 C-110.3,-227.4 -110.3,-232.8 -102.4,-237.2 C-94.6,-241.5 -84.6,-243.1 -76.7,-241.6 C-68.8,-240.1 -69.0,-234.5 -63.0,-229.5 C-57.0,-224.5 -47.0,-223.0 -46.8,-216.6 C-46.5,-210.2 -53.8,-201.5 -61.8,-197.5 C-69.8,-193.6 -76.3,-199.4 -86.6,-196.9 C-96.9,-194.5 -104.7,-184.5 -113.4,-185.1 C-122.0,-185.7 -129.4,-193.2 -129.9,-200.1 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-92.8,-164.0 C-97.9,-165.9 -100.2,-172.9 -100.5,-180.7 C-100.7,-188.5 -96.9,-193.2 -93.9,-203.1 C-90.9,-212.9 -91.0,-223.6 -85.4,-229.7 C-79.8,-235.9 -71.1,-236.1 -65.9,-233.9 C-60.7,-231.6 -63.1,-223.7 -59.2,-218.6 C-55.4,-213.4 -46.6,-214.7 -46.7,-208.0 C-46.7,-201.4 -53.9,-192.5 -59.5,-185.2 C-65.2,-177.8 -68.2,-175.4 -74.8,-171.2 C-81.5,-167.0 -87.7,-162.2 -92.8,-164.0 Z" fill="url(#blossomShade)"/>
+                    <path d="M-45.9,-159.2 C-52.7,-157.6 -54.5,-159.4 -62.5,-160.3 C-70.5,-161.1 -77.9,-157.2 -85.7,-163.4 C-93.5,-169.7 -99.2,-182.5 -101.7,-191.6 C-104.1,-200.7 -98.8,-201.1 -97.7,-209.0 C-96.6,-216.9 -101.5,-229.5 -96.1,-231.1 C-90.6,-232.6 -79.0,-223.8 -70.4,-216.7 C-61.8,-209.7 -61.4,-205.4 -53.0,-195.7 C-44.7,-186.0 -30.0,-175.6 -28.6,-168.3 C-27.2,-161.0 -39.1,-160.8 -45.9,-159.2 Z" fill="url(#leafTexPink)"/>
+                    <path d="M2.8,-142.0 C-1.9,-136.1 -18.7,-142.3 -31.4,-144.5 C-44.1,-146.6 -49.0,-146.6 -60.8,-152.8 C-72.6,-158.9 -83.8,-165.6 -90.3,-175.2 C-96.8,-184.9 -95.0,-192.7 -93.2,-201.1 C-91.5,-209.5 -89.0,-211.6 -81.7,-217.3 C-74.5,-223.0 -67.4,-233.8 -56.9,-229.8 C-46.5,-225.8 -39.2,-208.3 -29.4,-197.1 C-19.5,-185.9 -14.1,-184.8 -7.7,-173.7 C-1.3,-162.7 7.6,-147.8 2.8,-142.0 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-79.3,-134.5 C-83.9,-130.3 -93.5,-135.9 -99.7,-142.9 C-105.9,-150.0 -106.3,-159.0 -110.1,-169.6 C-113.9,-180.2 -118.9,-186.4 -118.8,-195.9 C-118.7,-205.3 -115.0,-214.9 -109.7,-216.8 C-104.4,-218.7 -99.6,-206.6 -92.2,-205.4 C-84.7,-204.2 -78.2,-215.8 -72.5,-210.7 C-66.9,-205.6 -63.0,-189.3 -63.8,-180.0 C-64.6,-170.6 -73.4,-173.2 -76.5,-164.1 C-79.6,-155.0 -74.6,-138.8 -79.3,-134.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-75.7,-137.7 C-80.7,-133.0 -90.2,-133.7 -97.3,-139.1 C-104.4,-144.5 -106.6,-154.9 -111.2,-164.7 C-115.8,-174.4 -118.5,-177.5 -120.4,-187.8 C-122.3,-198.2 -125.3,-212.6 -120.8,-216.6 C-116.2,-220.5 -106.2,-209.1 -97.7,-207.6 C-89.1,-206.1 -84.8,-213.9 -78.2,-208.9 C-71.6,-203.9 -65.7,-192.0 -64.5,-182.7 C-63.3,-173.4 -70.1,-171.6 -72.4,-162.6 C-74.6,-153.6 -70.7,-142.4 -75.7,-137.7 Z" fill="url(#blossomShade)"/>
+                  </g>
+                  <g class="wind w2">
+                    <path d="M-33.5,-233.4 C-38.4,-235.4 -44.5,-232.1 -47.0,-237.7 C-49.5,-243.3 -50.2,-254.2 -46.1,-261.2 C-41.9,-268.2 -33.3,-266.6 -26.4,-272.5 C-19.5,-278.3 -17.5,-287.7 -11.6,-290.3 C-5.7,-292.9 1.4,-291.2 3.2,-285.5 C4.9,-279.8 -0.5,-270.3 -2.8,-261.9 C-5.0,-253.4 -4.3,-250.1 -8.2,-243.3 C-12.1,-236.4 -17.2,-229.7 -22.3,-227.8 C-27.3,-225.8 -28.5,-231.4 -33.5,-233.4 Z" fill="url(#blossomLit)"/>
+                    <path d="M17.1,-233.7 C16.7,-228.6 9.5,-225.0 1.2,-224.4 C-7.1,-223.8 -14.5,-228.2 -24.4,-230.7 C-34.3,-233.3 -39.0,-232.5 -48.3,-237.2 C-57.6,-241.9 -69.7,-248.6 -70.9,-254.1 C-72.0,-259.5 -60.8,-260.7 -54.3,-264.5 C-47.8,-268.3 -47.4,-272.3 -38.4,-272.8 C-29.5,-273.3 -18.0,-271.5 -9.7,-267.0 C-1.4,-262.4 -2.2,-256.8 3.2,-250.1 C8.5,-243.5 17.5,-238.8 17.1,-233.7 Z" fill="url(#blossomLit)"/>
+                    <path d="M-3.6,-206.7 C-8.8,-206.4 -13.4,-209.8 -16.3,-216.5 C-19.3,-223.3 -18.3,-230.3 -18.5,-240.3 C-18.6,-250.4 -20.2,-258.3 -17.1,-266.9 C-14.0,-275.5 -8.0,-283.6 -3.0,-283.5 C2.0,-283.5 2.8,-271.1 8.0,-266.9 C13.1,-262.6 20.4,-268.4 22.7,-262.2 C24.9,-256.0 21.8,-244.7 19.2,-235.9 C16.6,-227.0 14.1,-223.7 9.5,-217.9 C5.0,-212.0 1.6,-206.9 -3.6,-206.7 Z" fill="url(#blossomLit)"/>
+                    <path d="M12.4,-202.4 C8.7,-207.2 13.9,-217.2 12.8,-225.7 C11.7,-234.2 4.6,-236.7 6.7,-245.1 C8.9,-253.4 16.8,-263.3 23.7,-267.5 C30.6,-271.8 32.8,-265.0 41.1,-266.5 C49.3,-267.9 59.7,-278.5 65.0,-274.6 C70.3,-270.8 71.5,-257.1 67.6,-247.4 C63.7,-237.7 52.7,-235.2 45.5,-226.1 C38.3,-217.0 38.3,-206.7 31.7,-202.0 C25.1,-197.2 16.2,-197.7 12.4,-202.4 Z" fill="url(#blossomLit)"/>
+                    <path d="M-62.3,-199.8 C-66.6,-203.3 -64.5,-212.4 -62.6,-221.4 C-60.6,-230.4 -58.3,-234.2 -52.7,-244.8 C-47.0,-255.4 -41.8,-269.5 -34.4,-274.3 C-27.0,-279.0 -21.4,-271.6 -15.8,-268.7 C-10.2,-265.9 -10.2,-264.9 -6.3,-259.9 C-2.4,-254.9 6.6,-251.9 3.9,-243.6 C1.1,-235.3 -11.1,-226.4 -20.1,-218.5 C-29.2,-210.5 -32.9,-207.8 -41.3,-204.1 C-49.8,-200.3 -58.1,-196.3 -62.3,-199.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M8.2,-198.9 C5.2,-195.5 -7.3,-201.7 -16.2,-204.1 C-25.0,-206.5 -26.3,-206.1 -36.0,-210.8 C-45.8,-215.4 -59.0,-219.9 -64.9,-227.4 C-70.8,-234.9 -68.3,-243.1 -65.4,-248.3 C-62.5,-253.4 -56.4,-250.5 -50.3,-253.1 C-44.3,-255.7 -43.2,-263.6 -35.2,-261.2 C-27.3,-258.8 -17.3,-249.0 -10.6,-241.0 C-3.8,-233.0 -5.2,-229.7 -1.5,-221.2 C2.3,-212.8 11.1,-202.3 8.2,-198.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M48.0,-184.8 C41.1,-182.6 40.3,-176.4 32.9,-179.0 C25.4,-181.6 17.1,-188.2 10.8,-197.9 C4.4,-207.5 4.2,-215.3 1.2,-227.2 C-1.8,-239.2 -6.9,-250.3 -4.4,-257.7 C-1.8,-265.0 5.9,-266.1 13.9,-263.9 C22.0,-261.8 27.7,-255.1 36.0,-246.9 C44.3,-238.8 49.1,-234.8 55.4,-223.3 C61.8,-211.9 69.3,-197.3 67.8,-189.6 C66.3,-181.9 55.0,-186.9 48.0,-184.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M51.5,-171.8 C44.5,-169.7 42.1,-171.0 33.1,-172.6 C24.0,-174.2 12.8,-172.0 6.4,-179.9 C-0.1,-187.9 2.2,-201.3 0.7,-212.4 C-0.9,-223.5 -2.7,-226.3 -1.5,-235.5 C-0.3,-244.8 -0.4,-258.3 6.6,-258.7 C13.6,-259.1 25.4,-246.7 33.6,-237.5 C41.7,-228.3 40.4,-223.6 47.3,-212.7 C54.3,-201.8 67.4,-191.2 68.2,-183.1 C69.1,-174.9 58.6,-173.9 51.5,-171.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M73.4,-191.0 C73.3,-184.8 62.7,-180.3 52.9,-179.6 C43.1,-178.9 36.6,-185.6 24.3,-187.5 C12.1,-189.4 -0.5,-184.6 -8.2,-189.1 C-16.0,-193.5 -15.8,-203.5 -14.4,-209.7 C-13.0,-216.0 -5.7,-214.6 -1.4,-220.3 C3.0,-226.0 -0.6,-236.9 7.3,-238.1 C15.1,-239.3 28.8,-231.7 38.0,-226.2 C47.2,-220.6 46.2,-217.5 53.3,-210.4 C60.4,-203.4 73.5,-197.1 73.4,-191.0 Z" fill="url(#blossomLit)"/>
+                    <path d="M29.4,-158.9 C22.1,-161.8 21.1,-169.5 14.5,-176.6 C7.8,-183.7 -1.9,-184.9 -3.8,-194.4 C-5.6,-204.0 1.8,-212.8 5.3,-224.3 C8.8,-235.7 7.8,-243.8 13.7,-251.5 C19.6,-259.2 27.5,-266.5 34.8,-262.7 C42.0,-258.8 46.6,-244.7 49.9,-232.2 C53.1,-219.6 50.7,-214.0 51.0,-199.9 C51.3,-185.9 55.5,-170.3 51.2,-162.1 C46.9,-153.9 36.8,-156.0 29.4,-158.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M31.1,-163.4 C24.0,-156.0 26.6,-141.1 16.8,-140.2 C7.0,-139.3 -8.1,-148.6 -17.7,-159.0 C-27.4,-169.4 -25.5,-178.6 -31.4,-192.3 C-37.3,-206.0 -49.4,-218.5 -47.3,-227.5 C-45.3,-236.4 -32.0,-237.1 -21.0,-237.2 C-10.1,-237.4 -5.2,-232.9 7.4,-228.0 C19.9,-223.2 32.9,-223.2 41.9,-212.9 C50.8,-202.7 54.2,-186.7 52.0,-176.8 C49.9,-166.9 38.1,-170.7 31.1,-163.4 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-54.5,-142.8 C-61.2,-141.9 -66.9,-149.5 -67.5,-159.5 C-68.2,-169.5 -62.2,-180.6 -57.7,-192.9 C-53.2,-205.1 -51.9,-210.4 -45.0,-220.9 C-38.1,-231.4 -29.3,-245.3 -23.3,-245.4 C-17.2,-245.4 -19.6,-228.7 -14.8,-221.2 C-10.0,-213.7 0.3,-217.7 0.7,-208.0 C1.1,-198.2 -5.9,-181.2 -12.8,-172.4 C-19.7,-163.7 -25.5,-170.1 -33.8,-164.2 C-42.2,-158.3 -47.7,-143.8 -54.5,-142.8 Z" fill="url(#blossomShade)"/>
+                    <path d="M-29.7,-172.4 C-29.7,-180.4 -28.5,-182.4 -24.2,-191.2 C-20.0,-200.1 -18.5,-212.1 -8.4,-216.6 C1.8,-221.2 13.7,-214.4 26.5,-213.9 C39.3,-213.4 45.3,-217.2 55.6,-214.2 C65.8,-211.3 80.2,-206.8 77.9,-199.2 C75.6,-191.6 56.6,-182.9 44.0,-176.2 C31.4,-169.5 28.4,-170.5 14.9,-165.5 C1.3,-160.5 -15.0,-149.8 -23.9,-151.2 C-32.8,-152.6 -29.6,-164.4 -29.7,-172.4 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-16.3,-183.3 C-14.6,-194.5 -24.1,-199.2 -18.0,-208.8 C-12.0,-218.3 0.8,-230.9 14.0,-231.0 C27.2,-231.2 35.6,-216.3 47.9,-209.4 C60.3,-202.4 68.4,-204.3 75.7,-196.4 C83.1,-188.5 89.4,-178.3 84.7,-169.9 C79.9,-161.5 65.5,-159.6 51.9,-154.4 C38.3,-149.3 32.5,-144.6 16.9,-144.2 C1.2,-143.8 -19.7,-144.8 -26.3,-152.6 C-33.0,-160.4 -17.9,-172.1 -16.3,-183.3 Z" fill="url(#blossomLit)"/>
+                    <path d="M48.4,-161.4 C42.2,-154.0 50.5,-141.7 41.6,-138.6 C32.7,-135.4 16.2,-138.0 3.9,-145.5 C-8.4,-153.0 -11.8,-164.4 -20.0,-176.0 C-28.2,-187.7 -35.6,-193.7 -37.1,-203.8 C-38.6,-213.9 -36.9,-224.9 -27.7,-226.5 C-18.4,-228.2 -4.9,-216.1 9.3,-212.1 C23.4,-208.2 30.5,-214.0 43.2,-206.7 C55.9,-199.5 71.6,-184.9 72.6,-175.9 C73.7,-166.8 54.6,-168.9 48.4,-161.4 Z" fill="url(#blossomLit)"/>
+                    <path d="M-15.6,-134.7 C-25.8,-137.2 -38.6,-136.8 -41.6,-147.5 C-44.6,-158.2 -36.7,-173.1 -30.6,-188.1 C-24.5,-203.1 -21.5,-211.3 -11.1,-222.6 C-0.7,-234.0 11.9,-246.3 21.5,-244.8 C31.2,-243.4 31.3,-226.2 37.1,-215.4 C42.8,-204.6 49.2,-203.8 50.1,-190.8 C50.9,-177.8 49.4,-161.5 41.3,-150.4 C33.2,-139.2 20.9,-138.2 9.6,-135.1 C-1.8,-131.9 -5.3,-132.2 -15.6,-134.7 Z" fill="url(#leafTexPink)"/>
+                    <path d="M37.9,-139.5 C29.4,-132.5 24.6,-111.1 16.4,-114.9 C8.2,-118.6 4.0,-143.5 -3.3,-158.2 C-10.6,-173.0 -15.6,-174.0 -19.9,-188.5 C-24.2,-203.0 -30.2,-222.3 -24.9,-230.7 C-19.5,-239.1 -5.1,-233.5 6.7,-230.4 C18.5,-227.4 22.2,-224.0 34.0,-215.3 C45.9,-206.7 61.0,-200.2 66.0,-187.1 C70.9,-174.1 64.3,-159.5 58.7,-149.9 C53.0,-140.4 46.3,-146.5 37.9,-139.5 Z" fill="url(#leafTexPink)"/>
+                    <path d="M23.1,-114.4 C15.2,-113.8 9.3,-129.4 2.0,-139.9 C-5.3,-150.4 -10.7,-154.0 -13.4,-167.0 C-16.1,-179.9 -16.4,-194.5 -11.6,-204.4 C-6.9,-214.4 2.2,-214.2 10.4,-216.7 C18.5,-219.1 20.5,-218.5 29.1,-216.6 C37.6,-214.8 49.3,-216.5 52.9,-207.4 C56.5,-198.4 49.3,-184.2 47.0,-171.3 C44.7,-158.5 46.1,-154.6 41.3,-143.3 C36.5,-131.9 31.0,-115.1 23.1,-114.4 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-85.3,-158.8 C-90.9,-165.8 -82.5,-180.8 -71.5,-188.6 C-60.5,-196.4 -46.1,-191.2 -30.4,-197.9 C-14.7,-204.7 -6.7,-220.9 7.0,-222.4 C20.7,-224.0 34.6,-214.4 38.1,-205.6 C41.5,-196.8 26.7,-189.6 24.5,-178.3 C22.2,-166.9 35.5,-157.6 26.9,-148.7 C18.3,-139.9 -4.6,-133.0 -18.6,-133.9 C-32.7,-134.9 -30.0,-148.5 -43.4,-153.5 C-56.7,-158.5 -79.7,-151.8 -85.3,-158.8 Z" fill="url(#leafTexPink)"/>
+                  </g>
+                  <g class="wind w3">
+                    <path d="M25.3,-217.8 C19.6,-221.5 13.6,-216.9 11.1,-223.0 C8.7,-229.2 9.9,-239.2 13.0,-248.4 C16.2,-257.6 21.2,-263.3 27.0,-269.2 C32.9,-275.1 36.0,-275.9 42.4,-278.1 C48.8,-280.2 56.3,-284.5 59.2,-279.9 C62.2,-275.3 58.3,-264.5 57.2,-255.0 C56.1,-245.6 57.3,-242.8 53.8,-232.6 C50.3,-222.4 45.4,-207.1 39.7,-204.1 C34.0,-201.1 31.0,-214.0 25.3,-217.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M53.7,-212.1 C47.2,-211.0 47.7,-206.8 40.6,-207.9 C33.6,-209.1 22.5,-210.4 18.6,-217.8 C14.7,-225.1 21.3,-234.7 21.1,-244.7 C20.9,-254.7 15.8,-260.2 17.5,-267.8 C19.3,-275.4 23.8,-284.6 29.9,-282.7 C36.0,-280.9 41.6,-266.6 48.1,-258.4 C54.6,-250.3 57.5,-250.8 62.5,-241.9 C67.5,-233.0 74.7,-219.7 72.9,-213.8 C71.1,-207.8 60.1,-213.3 53.7,-212.1 Z" fill="url(#blossomLit)"/>
+                    <path d="M56.0,-212.1 C50.6,-207.8 49.3,-198.9 42.8,-200.5 C36.3,-202.2 28.2,-212.4 23.3,-220.3 C18.4,-228.2 21.1,-231.7 18.3,-240.0 C15.5,-248.2 8.8,-254.6 9.2,-261.6 C9.6,-268.6 14.1,-275.5 20.4,-274.8 C26.7,-274.1 32.3,-263.7 40.5,-258.1 C48.6,-252.6 55.3,-254.4 61.1,-247.1 C66.9,-239.9 70.5,-229.0 69.5,-222.0 C68.5,-215.0 61.3,-216.4 56.0,-212.1 Z" fill="url(#blossomLit)"/>
+                    <path d="M43.5,-215.0 C43.9,-220.4 47.1,-222.0 50.4,-227.8 C53.7,-233.7 53.3,-241.4 59.9,-244.4 C66.5,-247.4 75.0,-243.6 83.4,-242.9 C91.7,-242.2 95.3,-243.4 101.8,-240.8 C108.3,-238.2 117.8,-234.7 115.9,-229.8 C113.9,-224.8 100.5,-221.0 92.1,-216.1 C83.7,-211.1 82.8,-208.1 74.0,-205.1 C65.3,-202.1 54.5,-199.1 48.4,-201.0 C42.2,-203.0 43.1,-209.7 43.5,-215.0 Z" fill="url(#blossomLit)"/>
+                    <path d="M41.9,-182.4 C35.7,-180.6 27.7,-184.5 26.0,-192.7 C24.3,-201.0 30.9,-212.8 33.4,-223.5 C35.9,-234.2 34.6,-237.6 38.5,-246.4 C42.4,-255.2 47.6,-266.2 52.9,-267.6 C58.3,-269.0 60.5,-258.8 65.2,-253.3 C69.9,-247.9 74.5,-248.7 76.7,-240.2 C78.8,-231.7 79.8,-218.4 75.9,-210.7 C72.0,-203.0 63.8,-207.3 57.0,-201.6 C50.2,-196.0 48.1,-184.1 41.9,-182.4 Z" fill="url(#blossomLit)"/>
+                    <path d="M89.9,-214.8 C89.1,-208.4 88.1,-201.2 81.3,-199.2 C74.6,-197.3 65.5,-202.7 56.4,-204.9 C47.2,-207.0 42.9,-205.9 35.5,-210.0 C28.1,-214.1 20.2,-219.8 19.4,-225.6 C18.6,-231.3 26.4,-233.6 31.4,-238.8 C36.5,-244.0 36.4,-249.1 44.5,-251.3 C52.6,-253.5 63.6,-253.8 71.8,-249.8 C80.0,-245.8 82.0,-238.3 85.6,-231.3 C89.2,-224.3 90.8,-221.3 89.9,-214.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M77.7,-153.8 C73.7,-147.7 64.3,-143.6 56.5,-148.4 C48.8,-153.1 46.1,-167.6 38.9,-177.5 C31.7,-187.3 25.1,-187.9 20.5,-197.8 C15.9,-207.7 12.5,-220.5 15.9,-227.0 C19.3,-233.5 29.1,-231.4 37.6,-230.2 C46.2,-229.0 49.7,-226.7 58.8,-221.2 C67.9,-215.7 79.6,-211.1 83.2,-202.7 C86.7,-194.3 77.7,-188.9 76.6,-179.1 C75.4,-169.3 81.7,-160.0 77.7,-153.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M139.8,-189.9 C138.3,-185.5 129.3,-185.2 123.1,-181.0 C116.9,-176.7 117.1,-170.1 108.9,-168.6 C100.7,-167.1 88.0,-169.4 82.1,-173.4 C76.2,-177.3 82.4,-182.7 79.4,-188.3 C76.3,-193.9 65.6,-196.8 66.7,-201.5 C67.8,-206.2 76.5,-210.6 84.9,-211.8 C93.3,-213.0 99.7,-209.2 108.8,-207.5 C118.0,-205.8 124.3,-206.7 130.4,-203.1 C136.6,-199.6 141.2,-194.3 139.8,-189.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M71.2,-146.0 C65.4,-150.5 64.4,-153.6 61.1,-161.3 C57.9,-169.0 53.3,-174.7 54.9,-184.5 C56.5,-194.4 62.5,-203.7 69.0,-210.6 C75.5,-217.6 79.2,-216.0 87.5,-219.3 C95.8,-222.7 105.9,-232.0 110.4,-227.2 C114.9,-222.4 112.2,-206.3 110.2,-195.3 C108.1,-184.3 104.0,-183.2 100.1,-172.0 C96.2,-160.7 96.3,-144.2 90.6,-139.0 C84.8,-133.8 77.1,-141.6 71.2,-146.0 Z" fill="url(#blossomLit)"/>
+                  </g>
+                  <g class="wind w4">
+                    <path d="M-33.8,-165.5 C-37.3,-160.5 -48.1,-161.5 -56.7,-158.7 C-65.4,-155.8 -66.5,-151.5 -77.2,-151.3 C-88.0,-151.1 -103.2,-152.8 -110.7,-157.7 C-118.2,-162.6 -111.8,-168.8 -114.6,-175.9 C-117.5,-183.1 -128.0,-188.7 -124.8,-193.6 C-121.7,-198.5 -109.8,-200.7 -98.9,-200.4 C-87.9,-200.1 -82.0,-195.7 -70.0,-192.3 C-58.1,-189.0 -46.5,-188.9 -39.2,-183.6 C-32.0,-178.2 -30.3,-170.5 -33.8,-165.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-93.8,-141.3 C-100.1,-140.2 -109.4,-127.9 -113.2,-132.4 C-117.1,-136.9 -115.4,-153.1 -113.0,-163.7 C-110.6,-174.3 -105.8,-175.1 -101.2,-185.5 C-96.5,-195.9 -94.8,-212.8 -89.8,-215.6 C-84.8,-218.4 -79.5,-207.0 -76.2,-199.5 C-72.8,-192.1 -75.1,-187.5 -73.2,-178.6 C-71.2,-169.6 -64.6,-162.8 -66.4,-154.6 C-68.1,-146.5 -76.3,-140.7 -81.8,-138.1 C-87.3,-135.4 -87.5,-142.4 -93.8,-141.3 Z" fill="url(#blossomShade)"/>
+                    <path d="M-132.0,-159.8 C-131.5,-164.9 -118.3,-167.2 -110.1,-172.0 C-101.9,-176.7 -101.9,-180.8 -90.9,-183.6 C-79.8,-186.4 -63.5,-189.2 -54.9,-185.9 C-46.3,-182.6 -51.1,-173.8 -47.8,-166.9 C-44.5,-160.1 -36.5,-157.6 -38.5,-151.6 C-40.4,-145.6 -47.6,-138.8 -57.7,-137.0 C-67.7,-135.3 -77.6,-141.0 -88.5,-142.9 C-99.5,-144.8 -103.9,-143.3 -112.6,-146.7 C-121.3,-150.1 -132.5,-154.8 -132.0,-159.8 Z" fill="url(#blossomShade)"/>
+                    <path d="M-101.5,-121.5 C-106.3,-125.9 -104.8,-132.0 -107.1,-140.5 C-109.4,-148.9 -115.4,-153.6 -113.0,-163.6 C-110.5,-173.6 -102.3,-184.3 -94.8,-190.2 C-87.4,-196.2 -83.2,-192.5 -75.7,-193.4 C-68.1,-194.2 -60.7,-199.6 -57.1,-194.6 C-53.5,-189.7 -55.8,-178.9 -57.6,-168.8 C-59.5,-158.6 -61.4,-154.0 -66.5,-143.8 C-71.6,-133.7 -76.2,-122.7 -83.2,-118.2 C-90.2,-113.7 -96.7,-117.0 -101.5,-121.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-90.4,-99.4 C-93.9,-105.0 -97.3,-105.2 -98.0,-112.5 C-98.8,-119.8 -99.9,-130.1 -94.0,-136.0 C-88.1,-141.9 -77.6,-139.9 -68.5,-141.9 C-59.5,-143.8 -56.4,-146.7 -48.8,-145.8 C-41.1,-144.9 -31.0,-143.7 -30.2,-137.4 C-29.4,-131.1 -38.8,-122.1 -44.6,-114.4 C-50.4,-106.7 -51.8,-104.8 -59.0,-98.9 C-66.2,-92.9 -74.2,-84.6 -80.5,-84.7 C-86.7,-84.8 -86.8,-93.9 -90.4,-99.4 Z" fill="url(#blossomShade)"/>
+                    <path d="M-100.4,-103.9 C-103.8,-106.9 -110.4,-109.6 -108.1,-113.9 C-105.8,-118.3 -96.3,-121.5 -88.9,-125.7 C-81.5,-129.9 -78.6,-132.7 -71.1,-134.7 C-63.6,-136.7 -54.4,-138.5 -51.4,-135.8 C-48.3,-133.0 -54.0,-126.3 -55.9,-121.1 C-57.8,-115.8 -57.0,-115.4 -60.8,-109.6 C-64.6,-103.8 -68.8,-94.2 -74.9,-92.0 C-81.0,-89.9 -86.2,-96.5 -91.3,-98.8 C-96.4,-101.2 -97.1,-100.9 -100.4,-103.9 Z" fill="url(#blossomShade)"/>
+                    <path d="M-38.1,-88.7 C-40.9,-83.9 -45.2,-79.0 -51.6,-80.7 C-58.1,-82.4 -64.4,-90.3 -70.5,-97.1 C-76.6,-104.0 -78.3,-107.1 -82.1,-115.1 C-86.0,-123.0 -91.6,-132.1 -89.7,-136.8 C-87.8,-141.5 -79.2,-137.8 -72.5,-138.7 C-65.9,-139.6 -64.4,-143.9 -56.4,-141.4 C-48.4,-138.8 -36.4,-133.2 -32.6,-125.8 C-28.8,-118.5 -36.4,-112.1 -37.5,-104.7 C-38.6,-97.2 -35.3,-93.5 -38.1,-88.7 Z" fill="url(#blossomShade)"/>
+                    <path d="M-48.4,-82.5 C-52.3,-79.9 -62.9,-86.2 -70.3,-88.4 C-77.8,-90.7 -78.2,-90.2 -85.7,-93.8 C-93.1,-97.5 -104.1,-100.9 -107.4,-106.5 C-110.8,-112.1 -104.2,-116.1 -102.4,-121.7 C-100.6,-127.4 -102.8,-132.0 -98.5,-134.8 C-94.1,-137.6 -87.0,-139.4 -80.5,-135.8 C-74.1,-132.2 -72.3,-123.7 -66.4,-116.9 C-60.4,-110.1 -54.5,-108.5 -50.9,-101.6 C-47.3,-94.8 -44.5,-85.2 -48.4,-82.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-29.1,-93.5 C-29.9,-89.0 -27.6,-81.2 -32.5,-80.9 C-37.3,-80.5 -46.1,-87.8 -53.4,-91.8 C-60.7,-95.8 -62.2,-95.9 -68.8,-100.9 C-75.4,-105.9 -86.0,-112.6 -86.4,-116.9 C-86.8,-121.1 -76.9,-121.2 -70.9,-122.3 C-64.9,-123.5 -63.6,-123.1 -56.4,-122.7 C-49.2,-122.3 -40.4,-124.2 -34.8,-120.5 C-29.2,-116.7 -29.6,-109.1 -28.5,-103.7 C-27.4,-98.4 -28.4,-98.1 -29.1,-93.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-21.2,-70.7 C-26.3,-66.8 -31.9,-69.0 -40.2,-68.6 C-48.6,-68.2 -55.3,-64.3 -62.8,-68.7 C-70.3,-73.2 -74.7,-82.8 -77.8,-90.8 C-80.9,-98.8 -78.9,-101.5 -78.2,-108.7 C-77.5,-115.9 -79.8,-123.0 -74.4,-126.8 C-69.1,-130.6 -58.9,-132.2 -51.6,-127.7 C-44.3,-123.2 -45.4,-112.1 -37.9,-104.2 C-30.5,-96.3 -17.8,-95.0 -14.4,-88.3 C-11.1,-81.6 -16.0,-74.7 -21.2,-70.7 Z" fill="url(#blossomShade)"/>
+                  </g>
+                  <g class="wind w5">
+                    <path d="M-63.7,-137.9 C-69.7,-146.4 -71.8,-150.0 -72.3,-161.9 C-72.7,-173.9 -74.4,-188.1 -65.8,-197.6 C-57.2,-207.1 -42.2,-205.3 -29.3,-209.4 C-16.4,-213.6 -12.2,-218.5 -1.2,-218.4 C9.7,-218.2 22.6,-217.6 25.5,-208.6 C28.3,-199.7 20.6,-185.4 13.2,-173.6 C5.9,-161.8 -0.2,-160.5 -11.3,-149.7 C-22.5,-138.8 -31.9,-121.7 -42.3,-119.4 C-52.8,-117.0 -57.7,-129.4 -63.7,-137.9 Z" fill="url(#leafTexPink)"/>
+                    <path d="M4.6,-145.5 C-3.6,-141.1 -2.4,-136.0 -11.9,-135.4 C-21.4,-134.9 -33.5,-135.1 -42.9,-142.8 C-52.4,-150.5 -54.5,-162.7 -59.1,-174.0 C-63.7,-185.3 -66.4,-190.2 -66.0,-199.3 C-65.6,-208.3 -64.7,-218.0 -57.0,-219.4 C-49.2,-220.9 -37.7,-212.7 -27.1,-206.4 C-16.6,-200.1 -15.4,-197.6 -4.2,-187.9 C7.0,-178.2 27.1,-166.3 28.9,-157.8 C30.6,-149.4 12.7,-150.0 4.6,-145.5 Z" fill="url(#leafTexPink)"/>
+                    <path d="M51.1,-114.9 C45.7,-110.0 28.3,-123.7 14.9,-129.3 C1.5,-134.9 -3.9,-133.0 -15.9,-142.9 C-27.9,-152.8 -41.3,-166.7 -45.1,-178.8 C-48.9,-190.9 -39.5,-195.4 -34.9,-203.3 C-30.4,-211.2 -30.5,-214.6 -22.4,-218.3 C-14.4,-222.0 -5.4,-228.7 5.2,-221.8 C15.9,-215.0 23.4,-197.6 30.7,-183.9 C38.0,-170.3 37.8,-167.6 41.9,-153.8 C46.0,-140.0 56.5,-119.8 51.1,-114.9 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-44.9,-109.4 C-53.5,-110.0 -61.1,-116.1 -64.0,-127.4 C-66.9,-138.7 -62.2,-151.5 -59.4,-166.0 C-56.6,-180.4 -56.2,-186.3 -49.9,-199.7 C-43.6,-213.2 -35.6,-231.8 -27.9,-233.1 C-20.3,-234.4 -17.5,-215.5 -11.5,-206.2 C-5.5,-196.9 -1.4,-198.8 2.0,-186.7 C5.5,-174.6 10.4,-158.2 5.7,-145.7 C1.1,-133.2 -11.2,-131.5 -21.3,-124.3 C-31.4,-117.0 -36.4,-108.8 -44.9,-109.4 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-8.2,-108.4 C-13.5,-102.2 -25.3,-103.5 -34.3,-110.4 C-43.3,-117.2 -46.0,-130.3 -53.2,-142.7 C-60.3,-155.1 -67.1,-160.0 -70.1,-172.4 C-73.0,-184.9 -73.5,-198.9 -68.1,-204.7 C-62.8,-210.6 -53.1,-202.6 -43.2,-201.6 C-33.4,-200.6 -27.8,-206.9 -18.8,-199.8 C-9.8,-192.8 -0.5,-178.1 1.6,-166.3 C3.8,-154.6 -6.1,-152.7 -8.1,-141.1 C-10.0,-129.5 -3.0,-114.5 -8.2,-108.4 Z" fill="url(#blossomShade)"/>
+                    <path d="M52.0,-131.5 C49.9,-123.3 53.5,-108.7 44.2,-108.9 C34.9,-109.1 18.7,-123.3 5.6,-132.5 C-7.6,-141.7 -12.4,-144.8 -21.5,-154.8 C-30.6,-164.8 -38.8,-173.8 -39.9,-182.6 C-41.0,-191.4 -36.2,-198.6 -26.9,-198.8 C-17.5,-198.9 -7.1,-186.9 6.8,-183.2 C20.6,-179.5 33.0,-186.8 42.5,-180.2 C52.0,-173.5 52.5,-159.7 54.4,-150.0 C56.3,-140.2 54.0,-139.7 52.0,-131.5 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-39.9,-154.6 C-39.5,-161.8 -22.9,-166.2 -12.7,-172.5 C-2.6,-178.8 -1.4,-182.6 11.1,-186.0 C23.5,-189.5 39.9,-193.7 49.6,-189.8 C59.2,-185.8 56.4,-174.7 59.4,-166.2 C62.4,-157.7 66.4,-155.5 64.7,-147.2 C62.9,-138.8 61.0,-127.6 50.9,-124.5 C40.7,-121.3 27.1,-129.0 14.0,-131.4 C0.9,-133.9 -3.7,-132.0 -14.5,-136.7 C-25.3,-141.3 -40.2,-147.5 -39.9,-154.6 Z" fill="url(#leafTexPink)"/>
+                    <path d="M9.6,-97.5 C0.9,-98.1 -8.0,-104.3 -10.4,-114.6 C-12.8,-125.0 -4.7,-136.3 -2.4,-149.2 C-0.1,-162.2 -3.8,-168.0 1.1,-179.2 C6.0,-190.3 14.3,-203.9 22.0,-204.9 C29.6,-205.8 32.2,-191.0 39.4,-183.7 C46.7,-176.5 55.1,-178.9 58.1,-168.6 C61.2,-158.3 59.8,-143.6 54.7,-132.3 C49.6,-120.9 41.8,-118.7 32.8,-111.8 C23.7,-104.9 18.2,-97.0 9.6,-97.5 Z" fill="url(#blossomShade)"/>
+                    <path d="M-4.5,-109.1 C-12.5,-108.9 -14.2,-106.3 -22.7,-110.0 C-31.1,-113.8 -42.7,-117.3 -46.6,-127.9 C-50.5,-138.4 -44.4,-149.9 -42.1,-162.8 C-39.7,-175.7 -40.8,-183.8 -34.9,-192.3 C-28.9,-200.8 -20.1,-209.6 -12.3,-205.2 C-4.5,-200.8 -1.8,-182.3 4.2,-170.1 C10.2,-157.9 15.1,-156.3 17.8,-144.4 C20.4,-132.5 22.0,-117.7 17.5,-110.7 C13.0,-103.6 3.5,-109.2 -4.5,-109.1 Z" fill="url(#blossomShade)"/>
+                    <path d="M54.9,-140.7 C57.3,-132.3 64.4,-120.5 56.8,-116.3 C49.1,-112.1 29.8,-117.6 16.9,-119.5 C3.9,-121.5 3.8,-122.7 -7.9,-126.1 C-19.5,-129.5 -38.1,-130.6 -41.4,-136.4 C-44.7,-142.2 -32.0,-149.8 -24.5,-155.1 C-16.9,-160.5 -13.5,-158.4 -3.6,-163.2 C6.3,-168.0 15.2,-180.0 24.9,-178.9 C34.6,-177.9 38.9,-165.6 44.9,-157.9 C50.9,-150.3 52.6,-149.0 54.9,-140.7 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-3.5,-111.0 C-10.1,-107.1 -15.8,-92.5 -21.3,-96.7 C-26.8,-101.0 -27.0,-119.6 -30.9,-132.2 C-34.8,-144.9 -39.4,-148.1 -40.7,-160.0 C-41.9,-171.9 -42.2,-186.5 -37.1,-191.8 C-32.0,-197.1 -22.6,-191.3 -15.1,-186.4 C-7.5,-181.4 -6.5,-175.8 0.7,-167.1 C7.9,-158.4 18.7,-153.1 20.9,-142.9 C23.1,-132.7 16.6,-122.6 11.7,-116.2 C6.8,-109.8 3.1,-114.8 -3.5,-111.0 Z" fill="url(#leafTexPink)"/>
+                    <path d="M-3.3,-115.4 C-5.5,-121.2 -16.7,-125.3 -13.2,-130.3 C-9.7,-135.3 3.9,-138.6 14.3,-140.6 C24.6,-142.5 28.4,-140.6 38.6,-139.9 C48.7,-139.3 61.5,-141.2 65.1,-137.4 C68.7,-133.5 60.8,-126.6 56.7,-120.8 C52.7,-115.0 51.7,-113.2 44.8,-108.3 C37.9,-103.4 31.5,-97.7 22.1,-96.4 C12.8,-95.0 3.0,-97.6 -2.1,-101.4 C-7.2,-105.2 -1.0,-109.7 -3.3,-115.4 Z" fill="url(#blossomShade)"/>
+                    <path d="M-16.8,-112.3 C-14.3,-119.8 -12.2,-120.5 -7.2,-127.0 C-2.2,-133.4 -0.7,-141.7 8.3,-144.5 C17.3,-147.4 29.8,-144.8 37.8,-141.2 C45.8,-137.7 41.5,-132.8 48.4,-126.8 C55.3,-120.8 73.2,-117.3 72.3,-111.2 C71.3,-105.1 55.0,-100.0 43.8,-96.4 C32.6,-92.8 28.9,-94.7 16.2,-93.3 C3.5,-92.0 -13.1,-85.9 -19.7,-89.7 C-26.2,-93.5 -19.2,-104.9 -16.8,-112.3 Z" fill="url(#blossomShade)"/>
+                    <path d="M5.6,-75.4 C-1.2,-72.8 -9.0,-81.9 -19.4,-84.1 C-29.7,-86.4 -38.7,-79.7 -46.0,-86.4 C-53.2,-93.2 -55.5,-108.2 -55.7,-117.7 C-55.9,-127.2 -49.5,-125.7 -47.1,-133.9 C-44.8,-142.1 -49.7,-155.5 -43.9,-158.5 C-38.1,-161.4 -25.8,-155.8 -18.1,-148.6 C-10.3,-141.4 -11.7,-132.8 -5.2,-122.4 C1.4,-112.1 12.5,-106.3 14.6,-96.8 C16.8,-87.4 12.4,-77.9 5.6,-75.4 Z" fill="url(#blossomShade)"/>
+                    <path d="M-8.3,-62.5 C-12.9,-61.0 -19.4,-67.9 -26.3,-69.9 C-33.2,-71.9 -36.9,-68.0 -42.6,-72.4 C-48.2,-76.8 -51.9,-84.6 -54.4,-91.7 C-57.0,-98.8 -56.5,-102.2 -55.4,-107.9 C-54.3,-113.5 -53.8,-118.8 -48.8,-119.8 C-43.8,-120.9 -36.8,-117.9 -30.6,-113.1 C-24.3,-108.3 -23.0,-103.1 -17.6,-95.9 C-12.2,-88.7 -5.4,-83.8 -3.5,-77.1 C-1.7,-70.4 -3.8,-63.9 -8.3,-62.5 Z" fill="url(#blossomShade)"/>
+                  </g>
+                  <g class="wind w6">
+                    <path d="M137.3,-151.5 C133.2,-148.7 126.1,-152.5 118.6,-152.3 C111.1,-152.0 107.4,-147.1 99.8,-150.3 C92.3,-153.6 84.8,-162.0 80.8,-168.4 C76.9,-174.9 80.9,-176.4 80.2,-182.6 C79.5,-188.8 73.2,-197.0 77.1,-199.3 C81.0,-201.6 91.4,-197.3 99.6,-193.9 C107.8,-190.5 110.1,-187.7 118.0,-182.3 C126.0,-176.8 135.3,-172.8 139.1,-166.6 C143.0,-160.5 141.4,-154.4 137.3,-151.5 Z" fill="url(#blossomLit)"/>
+                    <path d="M120.5,-130.5 C115.7,-130.7 110.0,-145.9 104.0,-152.0 C98.1,-158.1 95.3,-154.6 90.9,-161.1 C86.4,-167.7 81.6,-177.1 81.9,-184.6 C82.2,-192.1 87.6,-195.6 92.2,-198.6 C96.9,-201.7 99.0,-199.7 105.1,-199.9 C111.3,-200.1 119.3,-205.0 122.8,-199.5 C126.4,-194.0 121.9,-182.2 123.0,-172.5 C124.0,-162.8 128.7,-159.5 128.2,-151.1 C127.7,-142.7 125.4,-130.4 120.5,-130.5 Z" fill="url(#blossomLit)"/>
+                    <path d="M101.1,-156.0 C97.1,-160.3 87.5,-157.2 86.6,-162.6 C85.8,-168.1 90.7,-177.3 96.9,-183.2 C103.1,-189.1 108.8,-187.9 117.5,-191.9 C126.2,-196.0 133.9,-203.9 140.5,-203.3 C147.1,-202.8 151.9,-196.0 150.6,-189.1 C149.3,-182.2 138.8,-176.7 134.1,-168.9 C129.4,-161.0 132.7,-155.3 127.2,-149.9 C121.6,-144.4 111.5,-140.4 106.3,-141.6 C101.1,-142.8 105.0,-151.8 101.1,-156.0 Z" fill="url(#blossomLit)"/>
+                    <path d="M119.7,-128.8 C116.9,-124.7 106.3,-128.1 98.0,-131.3 C89.8,-134.5 86.4,-139.1 78.3,-144.9 C70.3,-150.8 62.3,-153.9 57.7,-160.7 C53.1,-167.6 53.4,-174.3 55.2,-179.2 C57.1,-184.1 61.4,-183.4 66.9,-185.3 C72.5,-187.2 75.7,-191.9 82.8,-188.8 C89.8,-185.7 96.5,-177.3 102.3,-169.8 C108.1,-162.3 108.4,-159.5 111.9,-151.3 C115.3,-143.1 122.4,-132.8 119.7,-128.8 Z" fill="url(#blossomLit)"/>
+                    <path d="M88.0,-135.9 C84.5,-130.9 72.0,-134.1 62.2,-133.5 C52.4,-133.0 50.7,-130.8 38.9,-133.2 C27.2,-135.5 8.7,-138.4 3.4,-145.3 C-1.9,-152.1 11.0,-159.2 12.5,-167.5 C13.9,-175.8 6.4,-181.3 10.7,-186.7 C14.9,-192.1 23.3,-196.2 33.6,-194.4 C43.9,-192.5 52.9,-184.8 62.0,-177.5 C71.2,-170.3 74.2,-166.6 79.4,-158.3 C84.6,-150.0 91.4,-140.8 88.0,-135.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M92.5,-138.1 C91.3,-130.0 94.7,-114.8 87.3,-114.0 C79.8,-113.2 65.8,-126.9 55.1,-134.1 C44.4,-141.3 41.9,-142.0 33.8,-150.1 C25.7,-158.2 14.3,-167.6 14.6,-174.5 C14.8,-181.4 26.6,-182.8 35.1,-184.5 C43.7,-186.2 46.9,-183.8 57.3,-182.9 C67.8,-182.0 80.2,-185.7 87.4,-180.1 C94.6,-174.5 92.3,-163.2 93.3,-154.8 C94.3,-146.4 93.7,-146.3 92.5,-138.1 Z" fill="url(#leafTexPink)"/>
+                    <path d="M85.6,-93.9 C79.5,-92.2 71.4,-106.5 65.5,-116.3 C59.6,-126.2 59.9,-131.1 56.1,-143.0 C52.4,-155.0 45.2,-166.5 46.8,-176.1 C48.3,-185.8 57.1,-187.7 63.9,-191.1 C70.6,-194.5 73.1,-194.6 80.5,-193.1 C88.0,-191.6 96.6,-192.6 101.2,-183.7 C105.8,-174.9 104.5,-160.5 103.5,-148.7 C102.5,-137.0 99.8,-136.0 96.2,-125.1 C92.6,-114.1 91.8,-95.7 85.6,-93.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M59.4,-116.0 C52.5,-114.0 50.0,-102.5 42.9,-105.4 C35.9,-108.3 26.2,-119.9 24.4,-130.4 C22.5,-141.0 32.1,-146.5 33.7,-158.3 C35.4,-170.1 29.2,-181.2 32.8,-189.4 C36.4,-197.6 44.7,-203.0 51.6,-199.3 C58.6,-195.5 61.4,-181.6 67.7,-170.6 C74.0,-159.6 81.3,-155.3 83.3,-144.3 C85.2,-133.2 82.2,-121.0 77.4,-115.4 C72.7,-109.7 66.3,-118.0 59.4,-116.0 Z" fill="url(#leafTexPink)"/>
+                    <path d="M93.7,-118.8 C88.0,-119.2 82.1,-114.8 79.1,-119.8 C76.2,-124.8 78.5,-134.5 79.0,-143.6 C79.5,-152.7 79.0,-156.3 81.8,-165.3 C84.7,-174.3 87.8,-185.4 93.3,-188.5 C98.8,-191.7 105.7,-187.3 109.5,-181.1 C113.2,-174.9 110.1,-166.3 112.0,-157.5 C113.9,-148.7 119.7,-145.1 118.9,-137.1 C118.0,-129.1 112.6,-121.2 107.6,-117.6 C102.6,-113.9 99.4,-118.4 93.7,-118.8 Z" fill="url(#leafTexPink)"/>
+                    <path d="M102.0,-121.8 C99.3,-116.2 89.8,-115.4 80.7,-115.2 C71.6,-115.1 67.5,-117.5 56.6,-121.0 C45.7,-124.4 32.4,-125.6 26.3,-132.5 C20.2,-139.4 22.9,-149.2 26.1,-155.5 C29.2,-161.8 36.2,-158.8 41.9,-164.0 C47.7,-169.3 47.1,-182.1 54.9,-181.9 C62.8,-181.6 73.3,-170.4 81.2,-162.8 C89.1,-155.2 90.2,-151.8 94.3,-143.6 C98.5,-135.4 104.8,-127.5 102.0,-121.8 Z" fill="url(#leafTexPink)"/>
+                    <path d="M89.2,-93.9 C84.7,-94.9 82.2,-111.2 77.7,-119.1 C73.2,-127.0 68.8,-125.1 66.5,-133.2 C64.2,-141.3 63.8,-152.9 66.1,-159.6 C68.5,-166.3 73.9,-164.4 78.3,-166.6 C82.7,-168.8 82.9,-170.4 88.1,-170.5 C93.3,-170.6 102.1,-173.4 104.2,-166.9 C106.3,-160.5 99.5,-148.7 98.6,-138.1 C97.7,-127.5 101.7,-122.8 99.8,-114.0 C97.9,-105.2 93.6,-92.9 89.2,-93.9 Z" fill="url(#blossomLit)"/>
+                    <path d="M80.3,-104.5 C78.4,-98.1 66.8,-97.9 56.4,-99.6 C45.9,-101.4 40.1,-106.8 27.9,-113.4 C15.7,-120.0 3.1,-123.2 -4.4,-132.6 C-12.0,-142.1 -13.1,-153.5 -9.9,-160.4 C-6.6,-167.3 3.3,-164.7 11.7,-167.1 C20.1,-169.5 22.2,-174.8 32.2,-172.4 C42.1,-170.0 54.5,-163.2 61.3,-155.1 C68.1,-146.9 62.3,-141.7 66.1,-131.6 C70.0,-121.5 82.3,-110.9 80.3,-104.5 Z" fill="url(#leafTexPink)"/>
+                    <path d="M36.3,-112.6 C30.9,-118.1 17.6,-118.9 18.8,-125.9 C20.1,-132.8 33.2,-141.6 42.6,-147.2 C52.0,-152.8 55.1,-150.1 65.8,-153.8 C76.4,-157.5 88.6,-167.6 95.6,-165.7 C102.6,-163.9 102.4,-153.0 100.7,-144.6 C99.0,-136.2 92.7,-132.6 87.0,-123.9 C81.2,-115.2 80.3,-106.2 72.1,-101.1 C63.8,-96.0 52.8,-96.1 45.6,-98.4 C38.5,-100.6 41.6,-107.1 36.3,-112.6 Z" fill="url(#leafTexPink)"/>
+                    <path d="M49.6,-93.9 C43.4,-94.3 41.5,-89.0 36.1,-92.4 C30.8,-95.7 24.7,-102.2 22.9,-110.6 C21.0,-119.0 24.7,-126.5 27.0,-134.3 C29.3,-142.1 30.3,-143.5 34.5,-149.6 C38.7,-155.6 43.4,-166.9 48.0,-164.4 C52.5,-161.9 53.8,-146.3 57.3,-137.1 C60.9,-127.9 63.9,-127.7 65.8,-118.5 C67.8,-109.2 70.2,-95.6 67.0,-90.7 C63.7,-85.8 55.7,-93.6 49.6,-93.9 Z" fill="url(#blossomShade)"/>
+                    <path d="M33.4,-74.9 C26.9,-76.2 23.4,-84.9 22.5,-93.9 C21.6,-102.8 25.4,-109.0 29.0,-119.6 C32.7,-130.2 34.1,-141.5 40.9,-147.0 C47.6,-152.5 56.4,-149.6 62.9,-147.1 C69.4,-144.5 68.7,-139.7 73.5,-134.3 C78.4,-128.8 87.4,-127.5 87.2,-119.9 C87.0,-112.4 78.9,-103.0 72.4,-96.4 C66.0,-89.9 62.8,-91.5 55.0,-87.2 C47.2,-82.8 39.9,-73.5 33.4,-74.9 Z" fill="url(#blossomShade)"/>
+                    <path d="M35.9,-74.3 C29.7,-74.9 24.9,-71.2 20.8,-77.3 C16.6,-83.3 14.4,-94.0 15.0,-104.5 C15.6,-115.0 19.9,-120.5 23.8,-129.8 C27.7,-139.1 29.3,-147.3 34.5,-151.0 C39.6,-154.8 45.7,-153.9 49.5,-148.5 C53.4,-143.1 51.2,-133.5 53.6,-123.9 C56.0,-114.3 62.0,-110.5 61.5,-100.6 C61.1,-90.7 56.5,-79.6 51.3,-74.4 C46.2,-69.1 42.0,-73.7 35.9,-74.3 Z" fill="url(#blossomShade)"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 喷泉 -->
+              <g class="obj locked" data-item="fountain" transform="translate(460,392)">
+                <ellipse class="cast-shadow" cx="-10" cy="4" rx="88" ry="19" fill="url(#shadowG)"/>
+                <path d="M-78 0 C -78 -18 -44 -26 0 -26 C 44 -26 78 -18 78 0 C 78 12 44 20 0 20 C -44 20 -78 12 -78 0 Z" fill="url(#stoneG)"/><path d="M-78 0 C -78 -18 -44 -26 0 -26 C 44 -26 78 -18 78 0 C 78 12 44 20 0 20 C -44 20 -78 12 -78 0 Z" fill="url(#stoneTex)" opacity=".42" style="mix-blend-mode:multiply"/>
+                <path d="M-78 0 C -78 8 -44 14 0 14 C 44 14 78 8 78 0" fill="none" stroke="#8a8477" stroke-width="3" opacity=".5"/>
+                <ellipse cx="0" cy="-16" rx="68" ry="17" fill="#5c8fa4"/>
+                <ellipse cx="0" cy="-18" rx="62" ry="14" fill="url(#waterG)"/>
+                <g stroke="#dff2f8" stroke-width="1.6" fill="none" opacity=".55">
+                  <ellipse cx="0" cy="-18" rx="40" ry="8"/>
+                  <ellipse cx="0" cy="-20" rx="20" ry="4"/>
+                </g>
+                <rect x="-11" y="-80" width="22" height="56" rx="4" fill="url(#stoneG)"/>
+                <rect x="-4" y="-78" width="4" height="52" fill="#e6e0d2" opacity=".45"/>
+                <ellipse cx="0" cy="-82" rx="38" ry="10" fill="url(#stoneG)"/>
+                <ellipse cx="0" cy="-85" rx="30" ry="7" fill="url(#waterG)"/>
+                <g class="water" stroke="#eaf8ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9">
+                  <path d="M-4 -88 C -14 -104 -22 -116 -26 -128"/>
+                  <path d="M4 -88 C 14 -104 22 -116 26 -128"/>
+                  <path d="M0 -90 C 0 -110 0 -124 0 -136"/>
+                  <path d="M-10 -88 C -12 -108 -8 -122 -4 -134"/>
+                  <path d="M10 -88 C 12 -108 8 -122 4 -134"/>
+                </g>
+                <g fill="#f4fbff" opacity=".85">
+                  <circle cx="-26" cy="-131" r="2.6"/><circle cx="26" cy="-131" r="2.6"/>
+                  <circle cx="-4" cy="-139" r="2.2"/><circle cx="0" cy="-129" r="1.8"/>
+                </g>
+                <!-- 透明热区：水柱是细线，留空会导致点不中 -->
+                <rect x="-18" y="-142" width="36" height="124" fill="#ffffff" fill-opacity="0"/>
+              </g>
+
+              <!-- 长椅 -->
+              <g class="obj locked" data-item="bench" transform="translate(660,466)">
+                <ellipse class="cast-shadow" cx="-10" cy="3" rx="84" ry="15" fill="url(#shadowG)"/>
+                <rect x="-54" y="-74" width="11" height="74" rx="3" fill="url(#woodTexG)"/>
+                <rect x="43" y="-74" width="11" height="74" rx="3" fill="url(#woodTexG)"/>
+                <rect x="-58" y="-70" width="116" height="12" rx="4" fill="url(#woodTexG)"/>
+                <rect x="-58" y="-53" width="116" height="11" rx="4" fill="url(#woodTexG)"/>
+                <rect x="-64" y="-36" width="128" height="14" rx="5" fill="url(#woodTexG)"/>
+                <rect x="-64" y="-25" width="128" height="8" rx="3" fill="#6f4a2c"/>
+                <rect x="-58" y="-20" width="11" height="20" rx="3" fill="url(#woodG)"/>
+                <rect x="47" y="-20" width="11" height="20" rx="3" fill="url(#woodG)"/>
+                <g stroke="#6f4a2c" stroke-width="1" opacity=".3">
+                  <path d="M-50 -65 H52"/><path d="M-50 -48 H52"/><path d="M-58 -31 H60"/>
+                </g>
+              </g>
+
+              <!-- 鸟屋 -->
+              <g class="obj locked" data-item="birdhouse" transform="translate(848,418)">
+                <ellipse class="cast-shadow" cx="-8" cy="3" rx="28" ry="8" fill="url(#shadowG)"/>
+                <rect x="-5" y="-130" width="10" height="130" rx="3" fill="url(#woodTexG)"/>
+                <rect x="-1.5" y="-126" width="3" height="124" fill="#c69a6c" opacity=".35"/>
+                <path d="M-40 -132 L0 -170 L40 -132 Z" fill="url(#roofG)"/>
+                <path d="M-40 -132 L0 -170 L0 -132 Z" fill="#c27b60" opacity=".55"/>
+                <rect x="-32" y="-132" width="64" height="54" rx="3" fill="url(#woodTexG)"/>
+                <rect x="-32" y="-108" width="64" height="1.5" fill="#8a5f3c" opacity=".45"/>
+                <circle cx="0" cy="-108" r="11" fill="#2e2118"/>
+                <circle cx="0" cy="-108" r="11" fill="none" stroke="#d9c3a5" stroke-width="2" opacity=".55"/>
+                <rect x="-10" y="-94" width="20" height="4" rx="2" fill="#8a5f3c" opacity=".8"/>
+                <g class="birds">
+                  <circle cx="34" cy="-150" r="6" fill="#6f93a8"/>
+                  <circle cx="30" cy="-155" r="4" fill="#88adc0"/>
+                </g>
+              </g>
+
+              <!-- 石灯笼 -->
+              <g class="obj locked" data-item="lantern" transform="translate(322,452)">
+                <ellipse class="cast-shadow" cx="-6" cy="3" rx="28" ry="8" fill="url(#shadowG)"/>
+                <path d="M-24 0 L24 0 L19 -15 L-19 -15 Z" fill="url(#stoneG)" stroke="#7f796d" stroke-width="1.2" stroke-opacity=".45"/><path d="M-24 0 L24 0 L19 -15 L-19 -15 Z" fill="url(#stoneTex)" opacity=".42" style="mix-blend-mode:multiply" stroke="#7f796d" stroke-width="1.2" stroke-opacity=".45"/>
+                <rect x="-9" y="-54" width="18" height="40" fill="url(#stoneG)" stroke="#7f796d" stroke-width="1.1" stroke-opacity=".4"/>
+                <rect x="-4" y="-52" width="3" height="36" fill="#e6e0d2" opacity=".4"/>
+                <ellipse class="lantern-glow" cx="0" cy="-72" rx="68" ry="56" fill="url(#glowG)" opacity="0"/>
+                <rect x="-23" y="-94" width="46" height="40" rx="3" fill="url(#stoneG)" stroke="#7f796d" stroke-width="1.4" stroke-opacity=".5"/><rect x="-23" y="-94" width="46" height="40" rx="3" fill="url(#stoneTex)" opacity=".42" style="mix-blend-mode:multiply" stroke="#7f796d" stroke-width="1.4" stroke-opacity=".5"/>
+                <rect class="lamp-core" x="-16" y="-88" width="32" height="28" rx="2" fill="#ffe9a3" opacity=".22"/>
+                <path d="M-34 -92 L0 -119 L34 -92 Z" fill="#b4ae9f" stroke="#7f796d" stroke-width="1.4" stroke-opacity=".55"/>
+                <path d="M-31 -94 L0 -117 L0 -94 Z" fill="#e6e0d2" opacity=".35"/>
+                <circle cx="0" cy="-121" r="4.5" fill="#a8a294"/>
+                <g fill="#8a8477" opacity=".3">
+                  <circle cx="-4" cy="-76" r="1.6"/><circle cx="6" cy="-66" r="1.3"/><circle cx="-12" cy="-60" r="1.2"/>
+                </g>
+              </g>
+
+              <!-- 花圃 -->
+              <g class="obj locked" data-item="flowerbed" transform="translate(160,520)">
+                <ellipse class="cast-shadow" cx="-4" cy="2" rx="88" ry="24" fill="url(#shadowG)"/>
+                <ellipse cx="0" cy="-8" rx="82" ry="25" fill="url(#soilG)"/><ellipse cx="0" cy="-8" rx="82" ry="25" fill="url(#soilTex)" opacity=".45" style="mix-blend-mode:multiply"/>
+                <ellipse cx="0" cy="-13" rx="72" ry="19" fill="#5d4531"/><ellipse cx="0" cy="-13" rx="72" ry="19" fill="url(#soilTex)" opacity=".45" style="mix-blend-mode:multiply"/>
+                <g fill="#3d2b1f" opacity=".45">
+                  <circle cx="-40" cy="-12" r="2.5"/><circle cx="-14" cy="-6" r="2"/>
+                  <circle cx="24" cy="-14" r="2.4"/><circle cx="48" cy="-8" r="2"/>
+                  <circle cx="6" cy="-18" r="1.8"/>
+                </g>
+                <g class="flowers">
+                  <g transform="translate(-52,0)">
+                    <path d="M0 -4 C 4 -24 -2 -40 0 -54" stroke="#4b6b34" stroke-width="3" fill="none"/>
+                    <ellipse cx="6" cy="-26" rx="8" ry="4" fill="#5c8040" transform="rotate(-24 6 -26)"/>
+                    <g transform="translate(0,-58)">
+                      <circle cx="-6.5" cy="0" r="6" fill="#fdf6ec"/><circle cx="6.5" cy="0" r="6" fill="#fdf6ec"/>
+                      <circle cx="-3.2" cy="-6.5" r="6" fill="#fdf6ec"/><circle cx="3.2" cy="-6.5" r="6" fill="#fdf6ec"/>
+                      <circle cx="0" cy="5" r="6" fill="#fdf6ec"/>
+                      <circle cx="0" cy="-1" r="3.6" fill="#e8b84c"/>
+                    </g>
+                  </g>
+                  <g transform="translate(-16,-4)">
+                    <path d="M0 0 C 3 -22 -3 -38 0 -56" stroke="#4b6b34" stroke-width="3" fill="none"/>
+                    <ellipse cx="-7" cy="-28" rx="8" ry="4" fill="#5c8040" transform="rotate(22 -7 -28)"/>
+                    <g transform="translate(0,-60)">
+                      <circle cx="-6.5" cy="0" r="6" fill="#f7d98a"/><circle cx="6.5" cy="0" r="6" fill="#f7d98a"/>
+                      <circle cx="-3.2" cy="-6.5" r="6" fill="#f7d98a"/><circle cx="3.2" cy="-6.5" r="6" fill="#f7d98a"/>
+                      <circle cx="0" cy="5" r="6" fill="#f7d98a"/>
+                      <circle cx="0" cy="-1" r="3.4" fill="#c9922f"/>
+                    </g>
+                  </g>
+                  <g transform="translate(22,0)">
+                    <path d="M0 -4 C 4 -24 -2 -38 0 -50" stroke="#4b6b34" stroke-width="3" fill="none"/>
+                    <ellipse cx="7" cy="-24" rx="7" ry="3.5" fill="#5c8040" transform="rotate(-20 7 -24)"/>
+                    <g transform="translate(0,-54)">
+                      <circle cx="-6" cy="0" r="5.5" fill="#e5c7e2"/><circle cx="6" cy="0" r="5.5" fill="#e5c7e2"/>
+                      <circle cx="-3" cy="-6" r="5.5" fill="#e5c7e2"/><circle cx="3" cy="-6" r="5.5" fill="#e5c7e2"/>
+                      <circle cx="0" cy="4.5" r="5.5" fill="#e5c7e2"/>
+                      <circle cx="0" cy="-1" r="3.2" fill="#f2e2a8"/>
+                    </g>
+                  </g>
+                  <g transform="translate(54,-2)">
+                    <path d="M0 -2 C 3 -18 -2 -30 0 -40" stroke="#4b6b34" stroke-width="2.6" fill="none"/>
+                    <ellipse cx="0" cy="-44" rx="4" ry="7" fill="#8fae5c"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 锦鲤池 -->
+              <g class="obj locked" data-item="pond" transform="translate(812,516)">
+                <ellipse class="cast-shadow" cx="-6" cy="6" rx="108" ry="34" fill="url(#shadowG)"/>
+                <path d="M-106 -2 C -98 -26 -54 -36 0 -36 C 54 -36 98 -26 106 -2 C 98 22 54 34 0 34 C -54 34 -98 22 -106 -2 Z" fill="url(#stoneG)"/><path d="M-106 -2 C -98 -26 -54 -36 0 -36 C 54 -36 98 -26 106 -2 C 98 22 54 34 0 34 C -54 34 -98 22 -106 -2 Z" fill="url(#stoneTex)" opacity=".42" style="mix-blend-mode:multiply"/>
+                <path d="M-94 -4 C -86 -22 -48 -30 0 -30 C 48 -30 86 -22 94 -4 C 86 18 48 28 0 28 C -48 28 -86 18 -94 -4 Z" fill="url(#waterG)"/>
+                <path d="M-94 -4 C -86 12 -48 22 0 22 C 48 22 86 12 94 -4 L94 2 C 86 22 48 32 0 32 C -48 32 -86 22 -94 2 Z" fill="#d8e8ee" opacity=".18"/>
+                <g stroke="#dff2f8" stroke-width="1.4" fill="none" opacity=".5">
+                  <path d="M-56 -8 C -40 -14 -20 -14 -4 -8"/>
+                  <path d="M20 -2 C 36 -8 56 -8 70 -2"/>
+                  <path d="M-30 8 C -16 4 0 4 12 8"/>
+                </g>
+                <g class="fish">
+                  <g transform="translate(-30,-2)">
+                    <path d="M-14 0 C -10 -8 8 -8 14 0 C 8 8 -10 8 -14 0 Z" fill="#e09056"/>
+                    <path d="M-13 0 L-24 -7 L-24 7 Z" fill="#cf7a44"/>
+                    <circle cx="8" cy="-2" r="1.4" fill="#3d2b1f"/>
+                    <ellipse cx="2" cy="-4" rx="6" ry="3" fill="#f2c39a" opacity=".7"/>
+                  </g>
+                  <g transform="translate(34,6) scale(.8)">
+                    <path d="M-13 0 L-22 -6 L-22 6 Z" fill="#c9703c"/>
+                    <path d="M-13 0 C -9 -7 8 -7 13 0 C 8 7 -9 7 -13 0 Z" fill="#eaa26a"/>
+                    <circle cx="7" cy="-2" r="1.2" fill="#3d2b1f"/>
+                  </g>
+                </g>
+                <g class="lily">
+                  <ellipse cx="42" cy="-8" rx="20" ry="10" fill="#5f8f42"/>
+                  <path d="M42 -8 L54 -14 L54 -2 Z" fill="#69a04c"/>
+                  <ellipse cx="48" cy="-12" rx="7" ry="5" fill="#7fb85c" opacity=".7"/>
+                  <circle cx="30" cy="-12" r="5" fill="#f4c2d0"/>
+                  <circle cx="30" cy="-12" r="2" fill="#f7e3a8"/>
+                </g>
+                <g fill="#8a8477" opacity=".5">
+                  <ellipse cx="-86" cy="10" rx="9" ry="5"/>
+                  <ellipse cx="82" cy="12" rx="8" ry="4.5"/>
+                  <ellipse cx="4" cy="30" rx="10" ry="4"/>
+                </g>
+              </g>
+
+              <!-- 萤火虫 -->
+              <g class="obj locked night-only" data-item="fireflies" transform="translate(430,320)">
+                <g class="fly f1"><circle cx="0" cy="0" r="14" fill="url(#glowG)"/><circle cx="0" cy="0" r="3" fill="#fff6b8"/></g>
+                <g class="fly f2"><circle cx="-64" cy="34" r="11" fill="url(#glowG)"/><circle cx="-64" cy="34" r="2.4" fill="#fff6b8"/></g>
+                <g class="fly f3"><circle cx="72" cy="-24" r="12" fill="url(#glowG)"/><circle cx="72" cy="-24" r="2.6" fill="#fff6b8"/></g>
+                <g class="fly f4"><circle cx="28" cy="62" r="10" fill="url(#glowG)"/><circle cx="28" cy="62" r="2.2" fill="#fff6b8"/></g>
+                <g class="fly f5"><circle cx="-110" cy="-12" r="9" fill="url(#glowG)"/><circle cx="-110" cy="-12" r="2" fill="#fff6b8"/></g>
+                <g class="fly f6"><circle cx="118" cy="44" r="10" fill="url(#glowG)"/><circle cx="118" cy="44" r="2.2" fill="#fff6b8"/></g>
+              </g>
+
+              <!-- 木秋千 -->
+              <g class="obj locked" data-item="swing" transform="translate(240,430)">
+                <ellipse class="cast-shadow" cx="-6" cy="3" rx="64" ry="13" fill="url(#shadowG)"/>
+                <path d="M-54 0 L-42 -124" stroke="url(#woodTexG)" stroke-width="10" stroke-linecap="round"/>
+                <path d="M54 0 L42 -124" stroke="url(#woodTexG)" stroke-width="10" stroke-linecap="round"/>
+                <path d="M-46 -124 L46 -124" stroke="url(#woodTexG)" stroke-width="9" stroke-linecap="round"/>
+                <g class="swing-seat">
+                  <path d="M-24 -118 L-21 -46" stroke="#cbb08a" stroke-width="2.4"/>
+                  <path d="M24 -118 L21 -46" stroke="#cbb08a" stroke-width="2.4"/>
+                  <rect x="-30" y="-50" width="60" height="9" rx="3" fill="url(#woodTexG)"/>
+                  <rect x="-30" y="-42" width="60" height="4" rx="2" fill="#6f4a2c" opacity=".45"/>
+                </g>
+              </g>
+
+              <!-- 小风车 -->
+              <g class="obj locked" data-item="windmill" transform="translate(56,470)">
+                <ellipse class="cast-shadow" cx="-4" cy="3" rx="24" ry="8" fill="url(#shadowG)"/>
+                <path d="M-5 0 L-3 -90 L3 -90 L5 0 Z" fill="url(#woodTexG)"/>
+                <g transform="translate(0,-96)">
+                  <g class="mill-blades">
+                    <path d="M0 0 L-4 -46 L6 -48 L4 -2 Z" fill="#f2e6d2"/>
+                    <path d="M0 0 L-4 -46 L6 -48 L4 -2 Z" fill="#e8dcc4" transform="rotate(90)"/>
+                    <path d="M0 0 L-4 -46 L6 -48 L4 -2 Z" fill="#f2e6d2" transform="rotate(180)"/>
+                    <path d="M0 0 L-4 -46 L6 -48 L4 -2 Z" fill="#e8dcc4" transform="rotate(270)"/>
+                    <circle r="5" fill="#8a6a4a"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 红邮箱 -->
+              <g class="obj locked" data-item="mailbox" transform="translate(520,545)">
+                <ellipse class="cast-shadow" cx="-3" cy="3" rx="20" ry="7" fill="url(#shadowG)"/>
+                <rect x="-4" y="-64" width="8" height="64" rx="3" fill="url(#woodTexG)"/>
+                <path d="M-24 -92 Q0 -108 24 -92 L24 -64 Q0 -56 -24 -64 Z" fill="#c85a44"/>
+                <path d="M-24 -92 Q0 -108 24 -92" fill="none" stroke="#a8462f" stroke-width="3"/>
+                <rect x="16" y="-98" width="4" height="24" rx="2" fill="#e8c46b"/>
+                <circle cx="0" cy="-76" r="3" fill="#8a3a28"/>
+              </g>
+
+              <!-- 鸟浴盆 -->
+              <g class="obj locked" data-item="birdbath" transform="translate(660,552)">
+                <ellipse class="cast-shadow" cx="-4" cy="3" rx="32" ry="9" fill="url(#shadowG)"/>
+                <path d="M-18 0 L18 0 L12 -10 L-14 -10 Z" fill="url(#stoneG)"/>
+                <rect x="-6" y="-44" width="12" height="36" fill="url(#stoneG)"/>
+                <ellipse cx="0" cy="-48" rx="32" ry="11" fill="url(#stoneG)"/><ellipse cx="0" cy="-48" rx="32" ry="11" fill="url(#stoneTex)" opacity=".42" style="mix-blend-mode:multiply"/>
+                <ellipse cx="0" cy="-50" rx="25" ry="7" fill="url(#waterG)"/>
+                <g class="bird-sip">
+                  <ellipse cx="12" cy="-56" rx="6" ry="4.5" fill="#8fa8b8"/>
+                  <circle cx="17" cy="-61" r="3" fill="#9fb8c8"/>
+                  <path d="M22 -62 l4 1" stroke="#e8b84c" stroke-width="1.6"/>
+                </g>
+              </g>
+
+              <!-- 花架 -->
+              <g class="obj locked" data-item="trellis" transform="translate(330,548)">
+                <ellipse class="cast-shadow" cx="-4" cy="3" rx="42" ry="10" fill="url(#shadowG)"/>
+                <g stroke="url(#woodTexG)" stroke-width="6" stroke-linecap="round">
+                  <path d="M-36 0 V-112"/><path d="M36 0 V-112"/>
+                  <path d="M-36 -34 H36"/><path d="M-36 -66 H36"/><path d="M-36 -98 H36"/>
+                </g>
+                <g class="vine" stroke="#4d7a3a" stroke-width="3" fill="none" stroke-linecap="round">
+                  <path d="M-30 0 C -22 -26 -34 -52 -24 -80 C -16 -102 -8 -104 -4 -116"/>
+                  <path d="M28 0 C 20 -30 32 -58 24 -88"/>
+                </g>
+                <g fill="#5d8f45">
+                  <ellipse cx="-27" cy="-36" rx="9" ry="5" transform="rotate(-28 -27 -36)"/>
+                  <ellipse cx="-30" cy="-66" rx="9" ry="5" transform="rotate(20 -30 -66)"/>
+                  <ellipse cx="26" cy="-46" rx="8" ry="4.5" transform="rotate(-20 26 -46)"/>
+                  <ellipse cx="20" cy="-74" rx="8" ry="4.5" transform="rotate(24 20 -74)"/>
+                </g>
+                <g fill="#f0b6c4">
+                  <circle cx="-6" cy="-118" r="5"/><circle cx="24" cy="-92" r="4.4"/><circle cx="-28" cy="-84" r="4"/>
+                </g>
+              </g>
+
+              <!-- 木躺椅 -->
+              <g class="obj locked" data-item="lounger" transform="translate(600,470)">
+                <ellipse class="cast-shadow" cx="-6" cy="3" rx="52" ry="11" fill="url(#shadowG)"/>
+                <g transform="rotate(-4)">
+                  <rect x="-46" y="-20" width="92" height="9" rx="3" fill="url(#woodTexG)"/>
+                  <rect x="-46" y="-16" width="92" height="4" rx="2" fill="#6f4a2c" opacity=".4"/>
+                  <g transform="translate(-42,-20) rotate(-58)">
+                    <rect x="-40" y="-4" width="42" height="9" rx="3" fill="url(#woodTexG)"/>
+                    <rect x="-40" y="-8" width="40" height="5" rx="2" fill="#e0b0a0" opacity=".85"/>
+                  </g>
+                  <rect x="-40" y="-11" width="8" height="11" rx="3" fill="url(#woodTexG)"/>
+                  <rect x="32" y="-11" width="8" height="11" rx="3" fill="url(#woodTexG)"/>
+                  <rect x="-44" y="-24" width="86" height="6" rx="3" fill="#e0b0a0" opacity=".85"/>
+                </g>
+              </g>
+
+
+              <!-- 小白鸭 -->
+              <g class="obj locked" data-item="duck" transform="translate(792,522)">
+                <ellipse cx="-2" cy="2" rx="34" ry="8" fill="url(#shadowG)"/>
+                <!-- 水波纹：跟着鸭子一起走，看起来是浮在水面上 -->
+                <g class="duck-ripple" fill="none" stroke="#e2f3fa" stroke-linecap="round">
+                  <ellipse cx="-1" cy="2" rx="30" ry="7" stroke-width="2" opacity=".75"/>
+                  <ellipse cx="-1" cy="3" rx="40" ry="10" stroke-width="1.3" opacity=".42"/>
+                </g>
+                <g class="duck-body">
+                  <ellipse cx="0" cy="-12" rx="27" ry="15" fill="#f7f3ea"/><ellipse cx="0" cy="-12" rx="27" ry="15" fill="url(#featherTex)" opacity=".2" style="mix-blend-mode:multiply"/>
+                  <ellipse cx="2" cy="-8" rx="24" ry="10" fill="#fffdf7"/>
+                  <path d="M8 -20 q16 -3 17 7 q-13 6 -17 -7 Z" fill="#e8e0d2"/>
+                  <circle cx="-18" cy="-30" r="12.5" fill="#fbf8f2"/>
+                  <path d="M-29 -31 l-11 3 l11 4 Z" fill="#e8a72e"/>
+                  <circle cx="-21" cy="-33" r="2" fill="#3a3028"/>
+                </g>
+              </g>
+
+              <!-- 小刺猬 -->
+              <g class="obj locked" data-item="hedgehog" transform="translate(250,482)">
+                <ellipse class="cast-shadow" cx="-4" cy="3" rx="34" ry="9" fill="url(#shadowG)"/>
+                <ellipse cx="0" cy="-14" rx="29" ry="16" fill="#6f5236"/><ellipse cx="0" cy="-14" rx="29" ry="16" fill="url(#furTexG)" opacity=".2" style="mix-blend-mode:multiply"/>
+                <path d="M-30.0,-16.0 L-23.0,-19.3 L-28.2,-24.2 L-20.3,-25.4 L-23.0,-31.4 L-15.0,-30.3 L-15.0,-36.8 L-8.0,-33.6 L-5.2,-39.6 L-0.0,-34.7 L5.2,-39.6 L8.0,-33.6 L15.0,-36.8 L15.0,-30.3 L23.0,-31.4 L20.3,-25.4 L28.2,-24.2 L23.0,-19.3 L30.0,-16.0 Z" fill="#7d5f40"/>
+                <path d="M-14 -26 q10 -8 22 -2" stroke="#5d4530" stroke-width="2" fill="none" opacity=".5"/>
+                <ellipse cx="24" cy="-13" rx="11" ry="8.5" fill="#e8d5c0"/>
+                <g class="hedgehog-nose">
+                  <circle cx="33" cy="-12" r="2.6" fill="#3a2c20"/>
+                  <circle cx="29" cy="-17" r="1.6" fill="#3a2c20"/>
+                </g>
+                <path d="M-20 -6 q6 4 12 0" stroke="#5d4530" stroke-width="1.6" fill="none" opacity=".6"/>
+              </g>
+
+            </g>
+
+            <!-- 晨昏暖调 -->
+            <rect class="warm-tint" x="0" y="0" width="960" height="560" fill="#ff9c58" opacity="0" pointer-events="none" style="mix-blend-mode:soft-light"/>
+
+            <!-- 夜色统一压暗 -->
+            <rect class="night-tint" x="0" y="0" width="960" height="560" fill="#2b3560" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>
+
+            <!-- 蝴蝶 -->
+            <g class="butterfly">
+              <g transform="translate(624,286)">
+                <g class="wing-l">
+                  <ellipse cx="-11" cy="-1" rx="12" ry="8" fill="#e8b6a8"/>
+                  <ellipse cx="-9" cy="8" rx="7" ry="5.5" fill="#f2cdc2"/>
+                </g>
+                <g class="wing-r">
+                  <ellipse cx="11" cy="-1" rx="12" ry="8" fill="#e8b6a8"/>
+                  <ellipse cx="9" cy="8" rx="7" ry="5.5" fill="#f2cdc2"/>
+                </g>
+                <rect x="-1.8" y="-9" width="3.6" height="18" rx="1.8" fill="#5b4632"/>
+                <path d="M-1.5 -9 Q -6 -16 -9 -17" stroke="#5b4632" stroke-width="1.3" fill="none"/>
+                <path d="M1.5 -9 Q 6 -16 9 -17" stroke="#5b4632" stroke-width="1.3" fill="none"/>
+              </g>
+            </g>
+          </svg>
+
+          <div class="scene-hint" id="gardenHint">🌼 按住拖动可以摆放 · 点一下它会回应你</div>
+          <div class="time-chip" id="timeChip" title="点一下可以切换 跟随现实 / 手动">
+            <span class="chip-icon">☀️</span>
+            <span class="chip-text">--:--</span>
+            <span class="chip-mode">跟随现实</span>
+          </div>
+          <button class="daynight-btn reset-btn" id="resetLayoutBtn" title="复位所有装饰的位置">↺</button>
+          <button class="daynight-btn" id="dayNightBtn" title="切换昼夜">🌙</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card today-card">
+          <div class="card-head">
+            <h2>今日打卡</h2>
+            <span class="muted" id="todayDate"></span>
+          </div>
+          <div class="today-list" id="todayList"></div>
+          <div class="today-foot">
+            <span>今日获得</span>
+            <strong id="todayPoints">+0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-sub">花园状态</h3>
+          <div class="stats" id="gardenStats"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= 房间 ================= -->
+    <section class="view" id="view-room">
+      <div class="scene-card">
+        <div class="scene" id="roomScene">
+          <svg id="roomSvg" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="房间场景">
+            <defs>
+              <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f6ece0"/><stop offset="100%" stop-color="#efdfd0"/>
+              </linearGradient>
+              <linearGradient id="wallNight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5c5470"/><stop offset="100%" stop-color="#48415a"/>
+              </linearGradient>
+              <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d9ab7c"/><stop offset="100%" stop-color="#c18f61"/>
+              </linearGradient>
+              <linearGradient id="winDawn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8ea4c8"/><stop offset="60%" stop-color="#e7bda8"/><stop offset="100%" stop-color="#ffdcb4"/>
+              </linearGradient>
+              <linearGradient id="winDusk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7d8bb4"/><stop offset="60%" stop-color="#dfa08c"/><stop offset="100%" stop-color="#ffc98f"/>
+              </linearGradient>
+              <linearGradient id="winNight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#232a4d"/><stop offset="70%" stop-color="#4a5878"/><stop offset="100%" stop-color="#7c88a4"/>
+              </linearGradient>
+              <pattern id="wallTex" width="260" height="260" patternUnits="userSpaceOnUse">
+                <image href="assets/wall.jpg" x="0" y="0" width="260" height="260" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="woodTex" width="400" height="196" patternUnits="userSpaceOnUse">
+                <image href="assets/wood.jpg" x="0" y="0" width="400" height="196" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="plasterP" width="9" height="9" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="3" r="0.7" fill="#c9b6a0" opacity=".5"/>
+                <circle cx="7" cy="6" r="0.6" fill="#fff" opacity=".5"/>
+              </pattern>
+              <clipPath id="floorClip"><rect x="0" y="392" width="960" height="168"/></clipPath>
+              <linearGradient id="wallBaseShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6b4a30" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#6b4a30" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="curtainG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d99b90"/>
+                <stop offset="35%" stop-color="#f7d2c9"/>
+                <stop offset="70%" stop-color="#e8b0a6"/>
+                <stop offset="100%" stop-color="#cf8d83"/>
+              </linearGradient>
+              <linearGradient id="curtainDeep" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c98a80"/>
+                <stop offset="45%" stop-color="#eec2b9"/>
+                <stop offset="100%" stop-color="#d0928a"/>
+              </linearGradient>
+              <linearGradient id="floorDepth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4a3320" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#4a3320" stop-opacity=".22"/>
+              </linearGradient>
+              <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dda874"/>
+                <stop offset="45%" stop-color="#c99465"/>
+                <stop offset="100%" stop-color="#a9764a"/>
+              </linearGradient>
+              <linearGradient id="shelfIn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4d331f" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#4d331f" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="bookTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3a2413" stop-opacity=".35"/>
+                <stop offset="20%" stop-color="#3a2413" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="dayLightG" gradientUnits="userSpaceOnUse" cx="176" cy="196" r="520">
+                <stop offset="0%" stop-color="#fffaf0" stop-opacity=".55"/>
+                <stop offset="45%" stop-color="#fff6e6" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="#fff6e6" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lampWarmG" gradientUnits="userSpaceOnUse" cx="586" cy="330" r="330">
+                <stop offset="0%" stop-color="#ffd28a" stop-opacity=".38"/>
+                <stop offset="45%" stop-color="#ffcf87" stop-opacity=".15"/>
+                <stop offset="100%" stop-color="#ffcf87" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lampPool">
+                <stop offset="0%" stop-color="#ffe6b0" stop-opacity=".5"/>
+                <stop offset="100%" stop-color="#ffe6b0" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="winSpill">
+                <stop offset="0%" stop-color="#fffaf0" stop-opacity=".8"/>
+                <stop offset="45%" stop-color="#fff5e2" stop-opacity=".45"/>
+                <stop offset="75%" stop-color="#fff2dc" stop-opacity=".14"/>
+                <stop offset="100%" stop-color="#fff2dc" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="softShade">
+                <stop offset="0%" stop-color="#43301f" stop-opacity=".3"/>
+                <stop offset="60%" stop-color="#43301f" stop-opacity=".13"/>
+                <stop offset="100%" stop-color="#43301f" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="floorLight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff6e0" stop-opacity=".85"/>
+                <stop offset="55%" stop-color="#fff2d4" stop-opacity=".5"/>
+                <stop offset="100%" stop-color="#fff2d4" stop-opacity=".14"/>
+              </linearGradient>
+              <radialGradient id="roomVig" cx="50%" cy="42%" r="66%">
+                <stop offset="60%" stop-color="#3a2817" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#3a2817" stop-opacity=".3"/>
+              </radialGradient>
+              <radialGradient id="lampGlow">
+                <stop offset="0%" stop-color="#ffe9a3" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#ffe9a3" stop-opacity="0"/>
+              </radialGradient>
+              <pattern id="stripeP" width="46" height="46" patternUnits="userSpaceOnUse">
+                <rect width="46" height="46" fill="none"/>
+                <rect x="0" y="0" width="3" height="46" fill="#e8d5c3" opacity=".55"/>
+              </pattern>
+                          <pattern id="furTexR" width="32" height="32" patternUnits="userSpaceOnUse">
+                <image href="assets/fur.jpg" x="0" y="0" width="32" height="32" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="fabricTexR" width="44" height="44" patternUnits="userSpaceOnUse">
+                <image href="assets/fabric.jpg" x="0" y="0" width="44" height="44" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="paperTexR" width="58" height="58" patternUnits="userSpaceOnUse">
+                <image href="assets/paper.jpg" x="0" y="0" width="58" height="58" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="brassTexR" width="46" height="46" patternUnits="userSpaceOnUse">
+                <image href="assets/brass.jpg" x="0" y="0" width="46" height="46" preserveAspectRatio="none"/>
+              </pattern>
+              <pattern id="stoneTexR" width="54" height="54" patternUnits="userSpaceOnUse">
+                <image href="assets/stone.jpg" x="0" y="0" width="54" height="54" preserveAspectRatio="none"/>
+              </pattern>
+</defs>
+
+            <rect class="wall-rect" x="0" y="0" width="960" height="392" fill="url(#wallG)"/>
+            <rect class="tex" x="0" y="0" width="960" height="392" fill="url(#wallTex)" opacity=".55"/>
+            <rect x="0" y="0" width="960" height="392" fill="url(#wallG)" opacity=".28" style="mix-blend-mode:multiply"/>
+            <rect class="wall-rect" x="0" y="0" width="960" height="392" fill="url(#stripeP)" opacity=".4"/>
+            <ellipse class="win-spill" cx="182" cy="176" rx="252" ry="206" fill="url(#winSpill)"/>
+
+            <!-- 护墙板 -->
+            <rect x="0" y="330" width="960" height="62" fill="#dfcab4"/>
+            <rect class="tex" x="0" y="330" width="960" height="62" fill="url(#wallTex)" opacity=".4"/>
+            <rect x="0" y="330" width="960" height="4" fill="#f2e1cf" opacity=".9"/>
+            <rect x="0" y="326" width="960" height="7" rx="3" fill="#c3a68c"/>
+            <rect x="0" y="333" width="960" height="5" fill="#c9ab90" opacity=".5"/>
+            <rect x="0" y="386" width="960" height="6" fill="#b99c82" opacity=".55"/>
+
+            <!-- 地板：一点透视 -->
+            <rect class="floor-rect" x="0" y="392" width="960" height="168" fill="url(#floorG)"/>
+            <g clip-path="url(#floorClip)">
+              <rect class="tex" x="0" y="392" width="960" height="168" fill="url(#woodTex)" opacity="1"/>
+              <rect x="0" y="392" width="960" height="168" fill="#c99465" opacity=".16" style="mix-blend-mode:multiply"/>
+              <g>
+                <path d="M-1440 560 L480 300 L-1200 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M-1200 560 L480 300 L-960 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M-960 560 L480 300 L-720 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M-720 560 L480 300 L-480 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M-480 560 L480 300 L-240 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M-240 560 L480 300 L0 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M0 560 L480 300 L240 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M240 560 L480 300 L480 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M480 560 L480 300 L720 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M720 560 L480 300 L960 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M960 560 L480 300 L1200 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M1200 560 L480 300 L1440 560 Z" fill="#e0b183" opacity=".09"/>
+                <path d="M1440 560 L480 300 L1680 560 Z" fill="#b07f52" opacity=".10"/>
+                <path d="M1680 560 L480 300 L1920 560 Z" fill="#e0b183" opacity=".09"/>
+              </g>
+              <g stroke="#7a5232" stroke-width="1.6" opacity=".16">
+                <path d="M-1440 560 L480 300"/>
+                <path d="M-1200 560 L480 300"/>
+                <path d="M-960 560 L480 300"/>
+                <path d="M-720 560 L480 300"/>
+                <path d="M-480 560 L480 300"/>
+                <path d="M-240 560 L480 300"/>
+                <path d="M0 560 L480 300"/>
+                <path d="M240 560 L480 300"/>
+                <path d="M480 560 L480 300"/>
+                <path d="M720 560 L480 300"/>
+                <path d="M960 560 L480 300"/>
+                <path d="M1200 560 L480 300"/>
+                <path d="M1440 560 L480 300"/>
+                <path d="M1680 560 L480 300"/>
+                <path d="M1920 560 L480 300"/>
+              </g>
+              <g stroke="#7a5232" stroke-width="1.2" opacity=".13">
+                <path d="M0 560 H960"/>
+                <path d="M0 520 H960"/>
+                <path d="M0 486 H960"/>
+                <path d="M0 458 H960"/>
+                <path d="M0 436 H960"/>
+                <path d="M0 418 H960"/>
+                <path d="M0 404 H960"/>
+              </g>
+              <rect x="0" y="392" width="960" height="168" fill="url(#floorDepth)" opacity=".55"/>
+              <g class="floor-spill">
+                <path d="M92 392 L276 392 L392 560 L-24 560 Z" fill="url(#floorLight)"/>
+                <path d="M170 392 L186 392 L128 560 L110 560 Z" fill="#7a5a3e" opacity=".2"/>
+                <path d="M-24 462 L392 462 L380 478 L-18 478 Z" fill="#7a5a3e" opacity=".12"/>
+              </g>
+              <rect x="0" y="392" width="960" height="20" fill="url(#wallBaseShade)"/>
+            </g>
+            <rect x="0" y="392" width="960" height="3" fill="#8f6238" opacity=".45"/>
+
+            <!-- 地毯 -->
+            <g class="obj locked" data-item="rug">
+              <ellipse cx="390" cy="506" rx="206" ry="56" fill="#e9b7ae"/>
+              <ellipse cx="390" cy="506" rx="206" ry="56" fill="url(#wallTex)" opacity=".35" style="mix-blend-mode:multiply"/>
+              <ellipse cx="390" cy="506" rx="206" ry="56" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <ellipse cx="390" cy="506" rx="176" ry="44" fill="#f3d3c6"/>
+              <ellipse cx="390" cy="506" rx="128" ry="30" fill="#f7e4d6"/>
+            </g>
+
+            <!-- 接触阴影 -->
+            <g class="contact-shadows" pointer-events="none">
+              <ellipse class="cs" data-for="desk" cx="724" cy="500" rx="186" ry="20" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="desk" cx="700" cy="366" rx="150" ry="12" fill="url(#softShade)" opacity=".5"/>
+              <ellipse class="cs" data-for="desk" cx="560" cy="502" rx="34" ry="10" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="desk" cx="824" cy="502" rx="34" ry="10" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="cat" cx="320" cy="498" rx="58" ry="13" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="record" cx="488" cy="518" rx="68" ry="13" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="plant" cx="164" cy="514" rx="46" ry="11" fill="url(#softShade)"/>
+              <ellipse class="cs" data-for="guitar" cx="900" cy="534" rx="52" ry="11" fill="url(#softShade)"/>
+            </g>
+
+            <!-- 窗 -->
+            <g class="obj" data-item="window" transform="translate(180,150)">
+              <!-- 窗框 -->
+              <rect x="-114" y="-92" width="228" height="184" rx="5" fill="#e7d9c7"/>
+              <rect x="-114" y="-92" width="228" height="184" rx="5" fill="none" stroke="#bfa78d" stroke-width="2"/>
+              <rect x="-106" y="-84" width="212" height="168" rx="3" fill="#f8f2e8"/>
+              <rect x="-106" y="-84" width="212" height="10" fill="#dccbb6" opacity=".85"/>
+
+              <!-- 窗外 -->
+              <g class="window-view">
+                <rect class="win-sky" x="-96" y="-74" width="192" height="148" fill="url(#skyDay)"/>
+                <circle class="win-sun" cx="36" cy="-44" r="26" fill="#ffe8a8" opacity=".4"/>
+                <circle class="win-sun" cx="36" cy="-44" r="15" fill="#fff3c6"/>
+                <ellipse class="win-cloud" cx="-48" cy="-42" rx="24" ry="9" fill="#fff" opacity=".92"/>
+                <ellipse class="win-cloud" cx="-30" cy="-48" rx="16" ry="8" fill="#fff" opacity=".88"/>
+                <ellipse class="win-cloud" cx="-62" cy="-47" rx="13" ry="6" fill="#fff" opacity=".8"/>
+                <ellipse class="win-cloud" cx="66" cy="-58" rx="16" ry="6" fill="#fff" opacity=".6"/>
+                <path class="win-hill" d="M-96 36 Q -54 6 -8 34 Q 44 4 96 32 L96 74 L-96 74 Z" fill="#8aab6d"/>
+                <path class="win-hill" d="M-96 52 Q -46 34 4 52 Q 54 34 96 50 L96 74 L-96 74 Z" fill="#71955a"/>
+
+                <path class="win-hill front" d="M-96 66 Q -44 52 12 64 Q 62 54 96 62 L96 74 L-96 74 Z" fill="#5f8649"/>
+
+                <!-- 远处树林 -->
+                <g class="win-tree" fill="#5c7f4b">
+                  <ellipse cx="-78" cy="46" rx="12" ry="9"/>
+                  <ellipse cx="-62" cy="49" rx="9" ry="7"/>
+                  <ellipse cx="-2" cy="47" rx="10" ry="8"/>
+                  <ellipse cx="16" cy="50" rx="8" ry="6"/>
+                  <ellipse cx="78" cy="48" rx="11" ry="8"/>
+                </g>
+
+                <!-- 小房子 -->
+                <g class="win-house">
+                  <g transform="translate(-30,46) scale(.9)">
+                    <rect x="-8" y="-7" width="16" height="11" fill="#e8d9c2"/>
+                    <path d="M-10 -7 L0 -14 L10 -7 Z" fill="#b06a52"/>
+                    <rect class="win-house-lit" x="-4" y="-4" width="5" height="5" fill="#ffd88a" opacity="0"/>
+                  </g>
+                  <g transform="translate(46,50) scale(.85)">
+                    <rect x="-7" y="-6" width="14" height="9" fill="#e2d2bb"/>
+                    <path d="M-9 -6 L0 -12 L9 -6 Z" fill="#9e5f4a"/>
+                    <rect class="win-house-lit" x="1" y="-3" width="4" height="4" fill="#ffd88a" opacity="0"/>
+                  </g>
+                </g>
+
+                <!-- 飞过的小鸟 -->
+                <g class="win-bird" stroke="#5d6f7c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7">
+                  <path d="M-84 -28 q5 -3 10 0 q5 -3 10 0"/>
+                  <path d="M-66 -18 q4 -2.5 8 0 q4 -2.5 8 0"/>
+                  <path d="M-48 -8 q3 -2 6 0 q3 -2 6 0"/>
+                </g>
+
+                <!-- 伸进画面的树枝 -->
+                <g class="win-branch">
+                  <path d="M97 -56 C 62 -52 38 -30 16 -6" stroke="#6b4a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M58 -46 C 50 -30 40 -22 26 -16" stroke="#6b4a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <g class="win-leaf" fill="#6f9a52">
+                    <ellipse cx="44" cy="-38" rx="7" ry="3.6" transform="rotate(-28 44 -38)"/>
+                    <ellipse cx="30" cy="-26" rx="6.5" ry="3.4" transform="rotate(-18 30 -26)"/>
+                    <ellipse cx="20" cy="-14" rx="6" ry="3.2" transform="rotate(-32 20 -14)"/>
+                    <ellipse cx="62" cy="-30" rx="6" ry="3.2" transform="rotate(22 62 -30)"/>
+                  </g>
+                </g>
+
+                <!-- 夜里的月亮与星星 -->
+                <g class="win-night">
+                  <circle cx="-46" cy="-42" r="12" fill="#f8f2db"/>
+                  <circle cx="-50" cy="-46" r="3" fill="#e6dfc4" opacity=".7"/>
+                  <circle cx="-40" cy="-36" r="4" fill="#e6dfc4" opacity=".6"/>
+                  <g fill="#fdf8e3">
+                    <circle cx="20" cy="-56" r="1.6"/><circle cx="52" cy="-34" r="1.3"/>
+                    <circle cx="70" cy="-58" r="1.2"/><circle cx="6" cy="-30" r="1.1"/>
+                    <circle cx="-84" cy="-52" r="1.4"/><circle class="twinkle" cx="84" cy="-16" r="1.5"/>
+                  </g>
+                </g>
+
+                <path d="M-96 -74 L-42 -74 L-96 -18 Z" fill="#ffffff" opacity=".2"/>
+              </g>
+
+              <!-- 窗棂 -->
+              <g stroke="#f4ece0" stroke-width="7">
+                <path d="M0 -74 V74"/><path d="M-96 0 H96"/>
+              </g>
+              <g stroke="#bda894" stroke-width="1.2" opacity=".5">
+                <path d="M3.6 -74 V74"/><path d="M-96 3.6 H96"/>
+              </g>
+
+              <!-- 窗台 -->
+              <rect x="-118" y="80" width="236" height="11" rx="2" fill="#e8d8c1"/>
+              <rect x="-118" y="88" width="236" height="4" fill="#bfa78d" opacity=".55"/>
+
+              <!-- 窗帘杆 -->
+              <rect x="-126" y="-106" width="252" height="7" rx="3.5" fill="#a9825a"/>
+              <rect x="-126" y="-106" width="252" height="2.5" rx="1" fill="#c9a67c" opacity=".8"/>
+              <circle cx="-129" cy="-102" r="6" fill="#8f6b45"/>
+              <circle cx="129" cy="-102" r="6" fill="#8f6b45"/>
+
+              <!-- 束起的窗帘 -->
+              <g class="curtains">
+                <path d="M-124 -100 C -106 -94 -94 -74 -92 -34 C -90 8 -94 48 -98 84 L-124 84 Z" fill="url(#curtainG)"/><path d="M-124 -100 C -106 -94 -94 -74 -92 -34 C -90 8 -94 48 -98 84 L-124 84 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+                <g fill="none" stroke-linecap="round" opacity=".5">
+                  <path d="M-120 -100 C -114 -40 -116 40 -120 84" stroke="#c98a80" stroke-width="5"/>
+                  <path d="M-110 -100 C -104 -40 -106 40 -110 84" stroke="#f7d2c9" stroke-width="4"/>
+                  <path d="M-102 -100 C -97 -40 -99 40 -103 84" stroke="#c98a80" stroke-width="3"/>
+                </g>
+                <path d="M124 -100 C 106 -94 94 -74 92 -34 C 90 8 94 48 98 84 L124 84 Z" fill="url(#curtainG)"/><path d="M124 -100 C 106 -94 94 -74 92 -34 C 90 8 94 48 98 84 L124 84 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+                <g fill="none" stroke-linecap="round" opacity=".5">
+                  <path d="M120 -100 C 114 -40 116 40 120 84" stroke="#c98a80" stroke-width="5"/>
+                  <path d="M110 -100 C 104 -40 106 40 110 84" stroke="#f7d2c9" stroke-width="4"/>
+                  <path d="M102 -100 C 97 -40 99 40 103 84" stroke="#c98a80" stroke-width="3"/>
+                </g>
+              </g>
+
+              <!-- 拉上的窗帘（遮光） -->
+              <g class="curtain-panel">
+                <path d="M-122 -98 L4 -98 L2 88 L-122 88 Z" fill="url(#curtainG)"/><path d="M-122 -98 L4 -98 L2 88 L-122 88 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+                <path d="M-2 -98 L122 -98 L122 88 L-4 88 Z" fill="url(#curtainDeep)"/><path d="M-2 -98 L122 -98 L122 88 L-4 88 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+                <g fill="none" stroke-linecap="round">
+                  <path d="M-92 -92 C -88 -30 -90 40 -94 86" stroke="#b8746b" stroke-width="7" opacity=".34"/>
+                  <path d="M-78 -92 C -74 -30 -76 40 -80 86" stroke="#b8746b" stroke-width="4" opacity=".22"/>
+                  <path d="M-62 -92 C -58 -30 -60 40 -64 86" stroke="#b8746b" stroke-width="7" opacity=".3"/>
+                  <path d="M-46 -92 C -42 -30 -44 40 -48 86" stroke="#b8746b" stroke-width="4" opacity=".2"/>
+                  <path d="M-30 -92 C -26 -30 -28 40 -32 86" stroke="#b8746b" stroke-width="7" opacity=".28"/>
+                  <path d="M-14 -92 C -10 -30 -12 40 -16 86" stroke="#b8746b" stroke-width="4" opacity=".18"/>
+                  <path d="M14 -92 C 18 -30 16 40 12 86" stroke="#b8746b" stroke-width="7" opacity=".28"/>
+                  <path d="M30 -92 C 34 -30 32 40 28 86" stroke="#b8746b" stroke-width="4" opacity=".18"/>
+                  <path d="M46 -92 C 50 -30 48 40 44 86" stroke="#b8746b" stroke-width="7" opacity=".3"/>
+                  <path d="M62 -92 C 66 -30 64 40 60 86" stroke="#b8746b" stroke-width="4" opacity=".2"/>
+                  <path d="M78 -92 C 82 -30 80 40 76 86" stroke="#b8746b" stroke-width="7" opacity=".3"/>
+                  <path d="M92 -92 C 96 -30 94 40 90 86" stroke="#b8746b" stroke-width="4" opacity=".22"/>
+                </g>
+                <path d="M-2 -98 L4 -98 L2 88 L-4 88 Z" fill="#9a6259" opacity=".35"/>
+              </g>
+            </g>
+
+            <!-- 海报 -->
+            <g class="obj locked" data-item="poster" transform="translate(700,110)">
+              <rect x="-58" y="-66" width="116" height="132" rx="5" fill="#fdfaf5"/><rect x="-58" y="-66" width="116" height="132" rx="5" fill="url(#paperTexR)" opacity=".36" style="mix-blend-mode:multiply"/>
+              <rect x="-50" y="-58" width="100" height="96" rx="3" fill="#cfe4f2"/>
+              <circle cx="0" cy="-14" r="17" fill="#ffe27a"/>
+              <path d="M-50 14 L-20 -12 L6 16 L22 2 L50 26 L50 38 L-50 38 Z" fill="#9ec98a"/>
+              <text x="0" y="58" text-anchor="middle" font-size="15" fill="#8a6a4a" font-family="sans-serif" letter-spacing="2">慢慢来</text>
+            </g>
+
+            <!-- 书架 -->
+            <ellipse cx="736" cy="344" rx="150" ry="15" fill="url(#softShade)" opacity=".6" pointer-events="none"/>
+            <g class="obj" data-item="bookshelf" transform="translate(690,262)">
+              <rect x="-128" y="-78" width="256" height="156" rx="8" fill="#c09163"/>
+              <rect x="-118" y="-68" width="236" height="136" rx="5" fill="#8f6440"/><rect x="-118" y="-68" width="236" height="136" rx="5" fill="url(#woodTex)" opacity=".40" style="mix-blend-mode:multiply"/>
+              <rect x="-118" y="-68" width="236" height="14" fill="url(#shelfIn)"/>
+              <rect x="-118" y="-14" width="236" height="9" fill="#c09163"/>
+              <rect x="-118" y="-16" width="236" height="2.5" fill="#e8c49c" opacity=".55"/>
+              <rect x="-118" y="42" width="236" height="9" fill="#c09163"/>
+              <rect x="-118" y="40" width="236" height="2.5" fill="#e8c49c" opacity=".55"/>
+              <rect x="-118" y="-68" width="236" height="6" fill="#4d331f" opacity=".3"/>
+              <!-- 上排书 -->
+              <g class="books">
+                <rect x="-108" y="-64" width="14" height="50" rx="2" fill="#e2787a"/>
+                <rect x="-90" y="-60" width="11" height="46" rx="2" fill="#7fb8d8"/>
+                <rect x="-76" y="-64" width="16" height="50" rx="2" fill="#f2c46d"/>
+                <rect x="-57" y="-58" width="10" height="44" rx="2" fill="#9dc98f"/>
+                <rect x="-44" y="-64" width="13" height="50" rx="2" fill="#b7a3dd"/>
+                <rect x="-28" y="-62" width="12" height="48" rx="2" fill="#e79b6c"/>
+                <rect x="-13" y="-66" width="15" height="52" rx="2" fill="#6fa8a0"/>
+                <rect x="5" y="-60" width="11" height="46" rx="2" fill="#e2787a"/>
+                <rect x="19" y="-64" width="14" height="50" rx="2" fill="#8fb8dd"/>
+                <rect x="36" y="-58" width="12" height="44" rx="2" fill="#f2c46d"/>
+                <g transform="rotate(-12 62 -14)">
+                  <rect x="52" y="-60" width="13" height="50" rx="2" fill="#c9a879"/>
+                </g>
+                <rect x="72" y="-64" width="14" height="50" rx="2" fill="#9dc98f"/>
+                <rect x="90" y="-60" width="12" height="46" rx="2" fill="#b7a3dd"/>
+                <!-- 下排书 -->
+                <rect x="-108" y="0" width="12" height="42" rx="2" fill="#7fb8d8"/>
+                <rect x="-93" y="-4" width="15" height="46" rx="2" fill="#f2c46d"/>
+                <rect x="-75" y="0" width="11" height="42" rx="2" fill="#e79b6c"/>
+                <rect x="-61" y="-6" width="13" height="48" rx="2" fill="#9dc98f"/>
+                <rect x="-45" y="2" width="16" height="40" rx="2" fill="#e2787a"/>
+                <g transform="rotate(9 -20 20)">
+                  <rect x="-30" y="-4" width="13" height="46" rx="2" fill="#6fa8a0"/>
+                </g>
+                <rect x="-6" y="0" width="12" height="42" rx="2" fill="#b7a3dd"/>
+                <rect x="10" y="-6" width="14" height="48" rx="2" fill="#f2c46d"/>
+                <rect x="28" y="0" width="11" height="42" rx="2" fill="#7fb8d8"/>
+              </g>
+              <text x="78" y="34" text-anchor="middle" font-size="11" fill="#f0d6b4" font-family="sans-serif">books</text>
+              <!-- 点击提示 -->
+              <circle class="shelf-hint" cx="0" cy="-2" r="4" fill="#ffe9a3" opacity="0"/>
+            </g>
+
+            <!-- 书桌 -->
+            <g class="obj" data-item="desk">
+              <rect x="536" y="360" width="308" height="16" rx="6" fill="url(#deskTop)"/><rect x="536" y="360" width="308" height="16" rx="6" fill="url(#woodTex)" opacity=".40" style="mix-blend-mode:multiply"/>
+              <rect x="540" y="361.5" width="300" height="3.5" rx="1.7" fill="#f0c69a" opacity=".75"/>
+              <g stroke="#8f5f38" stroke-width="1" opacity=".28" fill="none">
+                <path d="M548 366 H832"/><path d="M548 370 H832"/><path d="M548 373 H832"/>
+              </g>
+              <rect x="536" y="374" width="308" height="8" fill="#8f5f38" opacity=".55"/>
+              <rect x="552" y="380" width="14" height="122" rx="5" fill="#b98457"/>
+              <rect x="816" y="380" width="14" height="122" rx="5" fill="#b98457"/>
+              <rect x="676" y="380" width="132" height="14" rx="4" fill="#c99465"/>
+              <g class="obj drawer-click" data-item="drawer">
+                <rect x="686" y="392" width="112" height="48" rx="5" fill="#c99465"/>
+                <rect x="696" y="402" width="92" height="28" rx="4" fill="#b98457"/>
+                <circle cx="742" cy="416" r="4" fill="#f0d6b4"/>
+                <rect x="706" y="410" width="30" height="2.5" rx="1" fill="#a97a50" opacity=".6"/>
+              </g>
+            </g>
+
+            <!-- 台灯 -->
+            <g class="obj" data-item="lamp" transform="translate(582,360)">
+              <ellipse class="lamp-light" cx="0" cy="-58" rx="128" ry="108" fill="url(#lampGlow)" opacity="0"/>
+              <ellipse class="lamp-pool" cx="0" cy="10" rx="86" ry="15" fill="url(#lampPool)" opacity="0"/>
+              <ellipse cx="0" cy="2" rx="26" ry="7" fill="#b98457"/>
+              <rect x="-4" y="-46" width="8" height="48" rx="3" fill="#8a6a4a"/><rect x="-4" y="-46" width="8" height="48" rx="3" fill="url(#brassTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <path d="M-27 -46 L27 -46 L17 -78 L-17 -78 Z" fill="#f0b7a8"/><path d="M-27 -46 L27 -46 L17 -78 L-17 -78 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <ellipse cx="0" cy="-46" rx="27" ry="6" fill="#f7c9bd"/>
+              <ellipse class="bulb" cx="0" cy="-42" rx="12" ry="4" fill="#fff2c9" opacity=".3"/>
+            </g>
+
+            <!-- 小桌子 + 唱片机 -->
+            <g class="obj locked" data-item="record" transform="translate(470,470)">
+              <rect x="-56" y="-6" width="112" height="12" rx="4" fill="#c99465"/>
+              <rect x="-48" y="6" width="9" height="40" rx="3" fill="#b98457"/>
+              <rect x="39" y="6" width="9" height="40" rx="3" fill="#b98457"/>
+              <rect x="-44" y="-52" width="88" height="48" rx="6" fill="#f0d6b4"/><rect x="-44" y="-52" width="88" height="48" rx="6" fill="url(#paperTexR)" opacity=".36" style="mix-blend-mode:multiply"/>
+              <ellipse cx="-8" cy="-28" rx="19" ry="19" fill="#5f5a55"/><ellipse cx="-8" cy="-28" rx="19" ry="19" fill="url(#brassTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <ellipse cx="-8" cy="-28" rx="6.5" ry="6.5" fill="#e2787a"/>
+              <rect x="22" y="-48" width="4" height="30" rx="2" fill="#8a6a4a"/>
+              <rect x="14" y="-48" width="20" height="4" rx="2" fill="#8a6a4a"/>
+              <g class="notes" opacity="0">
+                <text x="-74" y="-56" font-size="20" fill="#e2787a">♪</text>
+                <text x="34" y="-66" font-size="16" fill="#7fb8d8">♫</text>
+              </g>
+            </g>
+
+            <!-- 猫 -->
+            <g class="obj locked" data-item="cat" transform="translate(300,462)">
+              <ellipse cx="0" cy="42" rx="38" ry="9" fill="#c08a6a" opacity=".28"/>
+              <path class="cat-tail" d="M30 20 Q 60 20 52 -4" stroke="#f2e0c8" stroke-width="11" fill="none" stroke-linecap="round"/>
+              <ellipse cx="0" cy="6" rx="34" ry="30" fill="#f7e8d4"/><ellipse cx="0" cy="6" rx="34" ry="30" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <ellipse cx="0" cy="22" rx="20" ry="13" fill="#fdf6ea"/>
+              <ellipse cx="-15" cy="30" rx="9" ry="6" fill="#fdf6ea"/>
+              <ellipse cx="15" cy="30" rx="9" ry="6" fill="#fdf6ea"/>
+              <path d="M-26 -2 q6 -5 12 -1 M26 -2 q-6 -5 -12 -1" stroke="#e8c9a8" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="0" cy="-26" r="26" fill="#f7e8d4"/><circle cx="0" cy="-26" r="26" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <path d="M-20 -44 L-26 -66 L-6 -52 Z" fill="#f7e8d4"/>
+              <path d="M20 -44 L26 -66 L6 -52 Z" fill="#f7e8d4"/>
+              <path d="M-17 -48 L-20 -60 L-9 -52 Z" fill="#f2b0b8"/>
+              <path d="M17 -48 L20 -60 L9 -52 Z" fill="#f2b0b8"/>
+              <g class="cat-eyes">
+                <ellipse cx="-9" cy="-28" rx="3.4" ry="4.6" fill="#5b4a3a"/>
+                <ellipse cx="9" cy="-28" rx="3.4" ry="4.6" fill="#5b4a3a"/>
+              </g>
+              <ellipse cx="0" cy="-20" rx="3.4" ry="2.4" fill="#e79b9b"/>
+              <g stroke="#c9b39a" stroke-width="1.2">
+                <path d="M-14 -20 H-28"/><path d="M-14 -17 H-28"/><path d="M14 -20 H28"/><path d="M14 -17 H28"/>
+              </g>
+              <path d="M-10 -14 Q 0 -9 10 -14" stroke="#c9b39a" stroke-width="1.6" fill="none"/>
+            </g>
+
+            <!-- 绿植 -->
+            <g class="obj locked" data-item="plant" transform="translate(146,462)">
+              <ellipse cx="0" cy="48" rx="34" ry="8" fill="#a97a50" opacity=".22"/>
+              <g transform="scale(1.18)">
+                <path d="M-30 44 L30 44 L24 -2 L-24 -2 Z" fill="#d98f6c"/><path d="M-30 44 L30 44 L24 -2 L-24 -2 Z" fill="url(#stoneTexR)" opacity=".34" style="mix-blend-mode:multiply"/>
+                <rect x="-28" y="-8" width="56" height="12" rx="4" fill="#e8a37e"/>
+                <g class="plant-leaves">
+                  <path class="leaf l1" d="M0 0 Q -36 -24 -24 -58 Q 4 -48 0 0" fill="#7cbe6c"/>
+                  <path class="leaf l2" d="M0 0 Q 32 -28 22 -62 Q -4 -50 0 0" fill="#8ed17c"/>
+                  <path class="leaf l3" d="M0 0 Q -6 -38 4 -72 Q 18 -38 0 0" fill="#6fae60"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- 吉他 -->
+            <g class="obj locked" data-item="guitar" transform="translate(888,468)">
+              <g transform="rotate(8)">
+                <ellipse cx="0" cy="30" rx="36" ry="32" fill="#d99a5f"/><ellipse cx="0" cy="30" rx="36" ry="32" fill="url(#woodTex)" opacity=".40" style="mix-blend-mode:multiply"/>
+                <ellipse cx="0" cy="-12" rx="27" ry="25" fill="#e0a86f"/>
+                <circle cx="0" cy="6" r="12" fill="#6b4326"/>
+                <circle cx="0" cy="6" r="16" fill="none" stroke="#b07f52" stroke-width="2" opacity=".7"/>
+                <rect x="-4.5" y="-100" width="9" height="88" rx="3" fill="#c99a6c"/>
+                <rect x="-10" y="-122" width="20" height="28" rx="5" fill="#7a5230"/>
+                <circle cx="-7" cy="-108" r="2.2" fill="#e0d3b8"/><circle cx="0" cy="-108" r="2.2" fill="#e0d3b8"/><circle cx="7" cy="-108" r="2.2" fill="#e0d3b8"/>
+                <g stroke="#f0e2c8" stroke-width="1" opacity=".8">
+                  <path d="M-1.5 -96 V 44"/><path d="M0 -96 V 46"/><path d="M1.5 -96 V 44"/>
+                </g>
+                <rect x="-20" y="36" width="40" height="5" rx="2" fill="#8a6a4a" opacity=".55"/>
+              </g>
+            </g>
+
+            <!-- 挂钟 -->
+            <g class="obj locked" data-item="wallclock" transform="translate(402,118)">
+              <circle cx="0" cy="0" r="44" fill="#f2e6d2" stroke="#b08b5e" stroke-width="6"/><circle cx="0" cy="0" r="44" fill="url(#brassTexR)" opacity=".30" style="mix-blend-mode:multiply" stroke="#b08b5e" stroke-width="6"/>
+              <circle cx="0" cy="0" r="36" fill="#fdfaf3"/><circle cx="0" cy="0" r="36" fill="url(#paperTexR)" opacity=".36" style="mix-blend-mode:multiply"/>
+              <g stroke="#c9b49c" stroke-width="2.4" stroke-linecap="round">
+                <path d="M0 -32 V-27"/><path d="M0 32 V27"/><path d="M-32 0 H-27"/><path d="M32 0 H27"/>
+                <path d="M22 -22 L19 -19"/><path d="M22 22 L19 19"/><path d="M-22 22 L-19 19"/><path d="M-22 -22 L-19 -19"/>
+              </g>
+              <g class="clock-hand-h"><path d="M0 4 V-18" stroke="#5b4a3a" stroke-width="4.2" stroke-linecap="round"/></g>
+              <g class="clock-hand-m"><path d="M0 5 V-28" stroke="#5b4a3a" stroke-width="2.6" stroke-linecap="round"/></g>
+              <circle cx="0" cy="0" r="3.4" fill="#8a6a4a"/>
+            </g>
+
+            <!-- 落地灯 -->
+            <g class="obj locked" data-item="floorlamp" transform="translate(56,500)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="28" ry="8" fill="url(#shadowG)"/>
+              <ellipse cx="0" cy="0" rx="22" ry="6" fill="#8a6a4a"/>
+              <rect x="-3" y="-146" width="6" height="146" fill="#a98a60"/><rect x="-3" y="-146" width="6" height="146" fill="url(#brassTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <path d="M-28 -146 L28 -146 L19 -184 L-19 -184 Z" fill="#fdf3e0"/><path d="M-28 -146 L28 -146 L19 -184 L-19 -184 Z" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <path d="M-28 -146 L28 -146 L19 -184 L-19 -184 Z" fill="none" stroke="#e8d8c0" stroke-width="2"/>
+              <ellipse class="fl-glow" cx="0" cy="-160" rx="84" ry="70" fill="url(#lampGlow)" opacity="0"/>
+            </g>
+
+            <!-- 香薰蜡烛 -->
+            <g class="obj locked" data-item="candle" transform="translate(704,360)">
+              <ellipse cx="0" cy="2" rx="13" ry="4" fill="#8a6a4a" opacity=".22"/>
+              <ellipse class="candle-glow" cx="0" cy="-30" rx="38" ry="34" fill="url(#lampGlow)" opacity=".45"/>
+              <rect x="-8" y="-22" width="16" height="22" rx="3" fill="#f6e8d2"/>
+              <rect x="-8" y="-22" width="16" height="4" rx="2" fill="#e2cfb2"/>
+              <path class="flame" d="M0 -24 C -4 -30 -2 -36 0 -40 C 2 -36 4 -30 0 -24 Z" fill="#ffcf7a"/>
+              <path d="M0 -26 C -2 -30 -1 -34 0 -37 C 1 -34 2 -30 0 -26 Z" fill="#fff3c6"/>
+            </g>
+
+            <!-- 地球仪 -->
+            <g class="obj locked" data-item="globe" transform="translate(676,548)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="24" ry="8" fill="url(#shadowG)"/>
+              <path d="M-14 0 L14 0 L9 -8 L-9 -8 Z" fill="url(#woodTexG)"/>
+              <rect x="-2" y="-46" width="4" height="40" fill="#9a7a52"/>
+              <circle cx="0" cy="-62" r="20" fill="#8fc3d8"/>
+              <g class="globe-land" fill="#6fa87f" opacity=".85">
+                <path d="M-13 -70 q7 -6 13 1 q5 5 10 3 l1 6 q-8 3 -14 -2 q-8 -3 -10 -8 Z"/>
+                <path d="M-9 -52 q9 6 17 -1 l2 6 q-10 4 -19 0 Z"/>
+              </g>
+              <circle cx="0" cy="-62" r="20" fill="none" stroke="#9a7a52" stroke-width="2"/>
+            </g>
+
+            <!-- 蒲团 -->
+            <g class="obj locked" data-item="cushion" transform="translate(436,548)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="34" ry="9" fill="url(#shadowG)"/>
+              <ellipse cx="0" cy="-10" rx="36" ry="13" fill="#cd8a7c"/>
+              <ellipse cx="0" cy="-14" rx="34" ry="11" fill="#efb9ab"/><ellipse cx="0" cy="-14" rx="34" ry="11" fill="url(#fabricTexR)" opacity=".30" style="mix-blend-mode:multiply"/>
+              <ellipse cx="0" cy="-16" rx="22" ry="7" fill="#f8d0c4"/>
+              <g stroke="#dfa094" stroke-width="1.6" opacity=".7"><path d="M-26 -12 H26"/><path d="M-18 -19 H18"/></g>
+            </g>
+
+            <!-- 猫爬架 -->
+            <g class="obj locked" data-item="cattree" transform="translate(756,552)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="34" ry="9" fill="url(#shadowG)"/>
+              <rect x="-26" y="-10" width="52" height="10" rx="4" fill="#c9a879"/>
+              <rect x="-4" y="-96" width="8" height="88" fill="#d8bd93"/><rect x="-4" y="-96" width="8" height="88" fill="url(#woodTex)" opacity=".40" style="mix-blend-mode:multiply"/>
+              <rect x="-30" y="-64" width="30" height="8" rx="4" fill="#c9a879"/>
+              <rect x="4" y="-96" width="30" height="8" rx="4" fill="#c9a879"/>
+              <ellipse cx="18" cy="-102" rx="14" ry="6" fill="#e8d5b5"/>
+              <path d="M-26 -64 q-8 -8 0 -13" stroke="#b08b5e" stroke-width="2.5" fill="none"/>
+              <circle cx="-22" cy="-84" r="4" fill="#e8c46b"/>
+            </g>
+
+            <!-- 柴犬 -->
+            <g class="obj locked" data-item="dog" transform="translate(596,552)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="36" ry="9" fill="url(#shadowG)"/>
+              <ellipse cx="0" cy="-22" rx="24" ry="23" fill="#e3b172"/><ellipse cx="0" cy="-22" rx="24" ry="23" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <path class="dog-tail" d="M18 -30 q18 -6 16 -26 q-2 14 -18 18 Z" fill="#d8a565"/>
+              <circle cx="-2" cy="-56" r="19" fill="#eec68e"/><circle cx="-2" cy="-56" r="19" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <path d="M-18 -66 l-6 -16 l14 7 Z" fill="#d8a565"/>
+              <path d="M8 -70 l4 -16 l10 12 Z" fill="#d8a565"/>
+              <ellipse cx="-9" cy="-56" rx="2.6" ry="3.4" fill="#4a3626"/>
+              <ellipse cx="5" cy="-56" rx="2.6" ry="3.4" fill="#4a3626"/>
+              <ellipse cx="0" cy="-49" rx="10" ry="7" fill="#fdf0d8"/>
+              <ellipse cx="0" cy="-53" rx="3" ry="2.2" fill="#4a3626"/>
+              <path d="M-5 -46 q5 4 10 0" stroke="#c99a6a" stroke-width="1.4" fill="none"/>
+              <ellipse cx="-15" cy="-8" rx="9" ry="6" fill="#f2d3a8"/>
+              <ellipse cx="15" cy="-8" rx="9" ry="6" fill="#f2d3a8"/>
+            </g>
+
+            <!-- 灰兔 -->
+            <g class="obj locked" data-item="rabbit" transform="translate(500,548)">
+              <ellipse class="cast-shadow" cx="-4" cy="3" rx="30" ry="9" fill="url(#shadowG)"/>
+              <ellipse cx="0" cy="-20" rx="20" ry="21" fill="#cfcac4"/><ellipse cx="0" cy="-20" rx="20" ry="21" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <ellipse cx="0" cy="-22" rx="14" ry="14" fill="#dcd7d1"/>
+              <g class="rabbit-ear"><ellipse cx="-8" cy="-74" rx="6" ry="19" fill="#ded9d3" transform="rotate(-8 -8 -74)"/><ellipse cx="-8" cy="-74" rx="3" ry="13" fill="#e5b7b7" transform="rotate(-8 -8 -74)"/></g>
+              <g class="rabbit-ear b"><ellipse cx="7" cy="-76" rx="6" ry="19" fill="#ded9d3" transform="rotate(9 7 -76)"/><ellipse cx="7" cy="-76" rx="3" ry="13" fill="#e5b7b7" transform="rotate(9 7 -76)"/></g>
+              <circle cx="-1" cy="-46" r="15" fill="#e3ded8"/><circle cx="-1" cy="-46" r="15" fill="url(#furTexR)" opacity=".2" style="mix-blend-mode:multiply"/>
+              <ellipse cx="-6" cy="-48" rx="2.4" ry="3" fill="#4a4238"/>
+              <ellipse cx="6" cy="-48" rx="2.4" ry="3" fill="#4a4238"/>
+              <ellipse cx="0" cy="-41" rx="3" ry="2.2" fill="#e0a0a0"/>
+              <g stroke="#b8b2ab" stroke-width="1" opacity=".8">
+                <path d="M-4 -40 L-14 -38"/><path d="M4 -40 L14 -38"/>
+              </g>
+              <ellipse cx="-11" cy="-6" rx="8" ry="5" fill="#e6e0da"/>
+            </g>
+
+            <rect class="daylight" x="0" y="0" width="960" height="560" fill="url(#dayLightG)" style="mix-blend-mode:screen" opacity="0" pointer-events="none"/>
+
+            <rect class="lamp-warm" x="0" y="0" width="960" height="560" fill="url(#lampWarmG)" style="mix-blend-mode:screen" opacity="0" pointer-events="none"/>
+
+            <rect class="room-vig" x="0" y="0" width="960" height="560" fill="url(#roomVig)" pointer-events="none"/>
+
+            <!-- 夜间/熄灯遮罩 -->
+            <rect class="curtain-dim" x="0" y="0" width="960" height="560" fill="#171a2c" opacity="0" pointer-events="none"/>
+            <rect class="lamp-off-dim" x="0" y="0" width="960" height="560" fill="#1b1c30" opacity="0" pointer-events="none"/>
+            <rect class="room-dim" x="0" y="0" width="960" height="560" fill="#1e2138" opacity="0" pointer-events="none"/>
+          </svg>
+
+          <div class="scene-hint" id="roomHint">🔎 按住拖动可以摆放家具 · 点一下它会回应</div>
+          <div class="time-chip" id="timeChipRoom" title="点一下可以切换 跟随现实 / 手动">
+            <span class="chip-icon">☀️</span>
+            <span class="chip-text">--:--</span>
+            <span class="chip-mode">跟随现实</span>
+          </div>
+          <button class="daynight-btn reset-btn" id="resetRoomBtn" title="复位所有家具的位置">↺</button>
+          <button class="daynight-btn" id="lampBtn" title="开关台灯">💡</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card">
+          <h3 class="card-sub">房间小记</h3>
+          <div class="stats" id="roomStats"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-sub">可以互动的东西</h3>
+          <div class="hotspots" id="hotspotList"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= 习惯 ================= -->
+    <section class="view" id="view-habits">
+      <div class="panel-page">
+        <div class="page-head">
+          <div>
+            <h2>我的微习惯</h2>
+            <p class="muted">设定时间，按时打卡拿积分。越准时，积分越多。</p>
+          </div>
+          <button class="btn btn-primary" id="addHabitBtn">＋ 新增习惯</button>
+        </div>
+
+        <div class="card rule-card">
+          <h3 class="card-sub">积分规则（按打卡时间区间）</h3>
+          <div class="rule-grid" id="ruleGrid"></div>
+        </div>
+
+        <div class="habit-grid" id="habitGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 商店 ================= -->
+    <section class="view" id="view-shop">
+      <div class="panel-page">
+        <div class="page-head">
+          <div>
+            <h2>花园商店</h2>
+            <p class="muted">用打卡积分换装饰，买下即出现在场景里。</p>
+          </div>
+          <div class="shop-balance">可用 <strong id="shopPoints">0</strong> 积分</div>
+        </div>
+        <div class="filters" id="shopFilters">
+          <button class="chip is-active" data-filter="all">全部</button>
+          <button class="chip" data-filter="garden">花园</button>
+          <button class="chip" data-filter="room">房间</button>
+          <button class="chip" data-filter="pet">宠物</button>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>展览试玩 · 关闭后重置</span>
+    <button class="link-btn" id="resetBtn">清空数据</button>
+  </footer>
+</div>
+
+<div class="toast-area" id="toastArea"></div>
+<div class="modal-root" id="modalRoot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

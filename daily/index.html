@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f1ea" />
+<meta name="color-scheme" content="light" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="description" content="日课 · 体重、饮水、运动与习惯的本地记录本，仅供演示。" />
+<title>日课 · 身体记录</title>
+<meta name="mobile-web-app-capable" content="yes" />
+
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="app">
+  <div class="topwrap">
+    <div class="edge-strip" aria-hidden="true"></div>
+    <header class="brandbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 21L21 3" stroke="#ffd100" stroke-width="5"/><path d="M3 9h11M3 14h7" stroke="#f3f1ea" stroke-width="1.6"/></svg>
+        </span>
+        <span class="brand-txt"><b>日课</b><i>体验版 · 关闭后重置</i></span>
+      </div>
+    </header>
+  </div>
+
+  <main id="view" class="view"></main>
+
+  <nav class="tabbar" aria-label="主导航">
+    <a href="#/today" data-tab="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15.5" rx="3"/><path d="M8 3v3M16 3v3M3.5 9.5h17"/><circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/></svg>
+      <span>今天</span><i>HOME</i>
+    </a>
+    <a href="#/intake" data-tab="intake">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 12.4h16.8c0 4.6-3.6 7.4-8.4 7.4s-8.4-2.8-8.4-7.4z"/><path d="M3.6 20.9h16.8"/><path d="M8.6 8.8c0-1.7 1.5-1.7 1.5-3.4"/><path d="M12.6 8.8c0-1.7 1.5-1.7 1.5-3.4"/></svg>
+      <span>饮食</span><i>INTAKE</i>
+    </a>
+    <a href="#/trend" data-tab="trend">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4.5 16l4-4.6 3.4 2.8 3.9-6.1 3.7 4.2"/></svg>
+      <span>趋势</span><i>TRENDS</i>
+    </a>
+    <a href="#/habits" data-tab="habits">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/></svg>
+      <span>习惯</span><i>HABITS</i>
+    </a>
+    <a href="#/me" data-tab="me">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.8"/><path d="M4.9 20.4c.8-3.7 3.7-5.7 7.1-5.7s6.3 2 7.1 5.7"/></svg>
+      <span>我的</span><i>PROFILE</i>
+    </a>
+  </nav>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+<input type="file" id="importFile" accept="application/json,.json" hidden />
+<script src="assets/app.js"></script>
+</body>
+</html>
