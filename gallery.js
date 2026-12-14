@@ -129,7 +129,7 @@ media.src=isMovie&&item.clip?item.clip:item.src;stage.append(media)}
    const sw=document.createElement('button');sw.textContent=label;sw.className='toggle';
    sw.onclick=()=>{history.replaceState(null,'','#'+item.id+suffix);route()};caption.prepend(sw);
  }
- if(item.type==='play'&&(isMovie||isAlbum))switchTo(item.id==='fireguard'?'查看对比':'开始试玩','');
+ if(item.type==='play'&&(isMovie||isAlbum))switchTo(item.id==='fireguard'?'图片检测':'开始试玩','');
  if(item.photos&&!isAlbum)switchTo('查看图集','-photos');
  if(item.clip&&!isMovie)switchTo('观看演示','-video');
  let auth=document.createElement('p');auth.textContent=[item.award,item.by,isMovie&&item.previewLabel,item.note].filter(Boolean).join('　/　');
